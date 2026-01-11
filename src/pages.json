@@ -1,0 +1,114 @@
+{
+  "easycom": {
+    "autoscan": true,
+    "custom": {
+      "^uni-(.*)": "@dcloudio/uni-ui/lib/uni-$1/uni-$1.vue"
+    }
+  },
+  "pages": [
+    {
+      "path": "pages/home/index",
+      "style": {
+        "navigationBarTitleText": "简记"
+      }
+    },
+    {
+      "path": "pages/ledger/index",
+      "style": {
+        "navigationBarTitleText": "账本管理"
+      }
+    },
+    {
+      "path": "pages/income/index",
+      "style": {
+        "navigationBarTitleText": "收入管理"
+      }
+    },
+    {
+      "path": "pages/expense/index",
+      "style": {
+        "navigationBarTitleText": "支出管理"
+      }
+    },
+    {
+      "path": "pages/expense/quickAdd",
+      "style": {
+        "navigationBarTitleText": "快速记账",
+        "backgroundColor": "transparent",
+        "backgroundColorTop": "transparent",
+        "backgroundColorBottom": "transparent",
+        "app-plus": {
+          "background": "transparent",
+          "popGesture": "close"
+        }
+      }
+    },
+    {
+      "path": "pages/family/index",
+      "style": {
+        "navigationBarTitleText": "家庭管理"
+      }
+    },
+    {
+      "path": "pages/bankcard/index",
+      "style": {
+        "navigationBarTitleText": "银行卡"
+      }
+    },
+    {
+      "path": "pages/setting/index",
+      "style": {
+        "navigationBarTitleText": "设置"
+      }
+    },
+    {
+      "path": "pages/setting/paymentMonitor",
+      "style": {
+        "navigationBarTitleText": "付款监听"
+      }
+    },
+    {
+      "path": "pages/auth/login",
+      "style": {
+        "navigationBarTitleText": "登录"
+      }
+    },
+    {
+      "path": "pages/auth/register",
+      "style": {
+        "navigationBarTitleText": "注册"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "简记",
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "backgroundColor": "#F5F7FA"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#B5A08A",
+    "selectedColor": "#D4A574",
+    "borderStyle": "white",
+    "backgroundColor": "#FFFFFF",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/ledger/index",
+        "text": "账本"
+      },
+      {
+        "pagePath": "pages/family/index",
+        "text": "家庭"
+      },
+      {
+        "pagePath": "pages/setting/index",
+        "text": "我的"
+      }
+    ]
+  }
+}

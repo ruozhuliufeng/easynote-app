@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_label">简记付款监听</string>
+    <string name="accessibility_service_description">简记需要此权限来监听支付宝、微信支付、云闪付等应用的付款成功页面，自动获取付款金额，帮助您快速记录支出。\n\n我们承诺：\n• 仅读取付款成功页面的金额信息\n• 不收集任何敏感数据\n• 所有数据仅存储在您的设备上</string>
+</resources>
