@@ -96,11 +96,11 @@
 
     <!-- 添加/编辑弹窗 -->
     <view v-if="showDialog" class="dialog-mask" @click="closeDialog">
-      <view class="dialog" @click.stop>
+      <view class="dialog" :key="dialogKey" @click.stop>
         <view class="dialog-header">
           <text>{{ editId ? '编辑银行卡' : '添加银行卡' }}</text>
         </view>
-        <scroll-view class="dialog-body" scroll-y>
+        <view class="dialog-body" @click.stop>
           <view class="form-item">
             <text class="label">银行名称</text>
             <picker mode="selector" :range="banks" :value="bankIndex" @change="handleBankChange">
@@ -112,7 +112,14 @@
           </view>
           <view class="form-item">
             <text class="label">卡号</text>
-            <input class="input" type="number" v-model="form.cardNumber" placeholder="请输入银行卡号" />
+            <input
+              class="input"
+              type="number"
+              v-model="form.cardNumber"
+              placeholder="请输入银行卡号"
+              :adjust-position="true"
+              @click.stop
+            />
           </view>
           <view class="form-item">
             <text class="label">卡片类型</text>
@@ -129,13 +136,27 @@
           </view>
           <view class="form-item">
             <text class="label">{{ form.cardType === 1 ? '当前余额' : '可用额度' }}</text>
-            <input class="input" type="digit" v-model="form.balance" placeholder="请输入金额" />
+            <input
+              class="input"
+              type="digit"
+              v-model="form.balance"
+              placeholder="请输入金额"
+              :adjust-position="true"
+              @click.stop
+            />
           </view>
           <view v-if="form.cardType === 2" class="form-item">
             <text class="label">信用额度</text>
-            <input class="input" type="digit" v-model="form.creditLimit" placeholder="请输入信用额度" />
+            <input
+              class="input"
+              type="digit"
+              v-model="form.creditLimit"
+              placeholder="请输入信用额度"
+              :adjust-position="true"
+              @click.stop
+            />
           </view>
-        </scroll-view>
+        </view>
         <view class="dialog-footer">
           <button class="btn-cancel" @click="closeDialog">取消</button>
           <button class="btn-confirm" @click="handleSubmit">确定</button>
@@ -153,6 +174,7 @@ import { getBankCards, createBankCard, updateBankCard, deleteBankCard, type Bank
 const bankCards = ref<BankCard[]>([])
 const loading = ref(false)
 const showDialog = ref(false)
+const dialogKey = ref(0)
 const editId = ref<number | null>(null)
 const bankIndex = ref(-1)
 
@@ -240,6 +262,7 @@ const openDialog = (card?: BankCard) => {
     form.creditLimit = ''
     bankIndex.value = -1
   }
+  dialogKey.value++
   showDialog.value = true
 }
 
@@ -306,56 +329,75 @@ onShow(() => fetchBankCards())
 </script>
 
 <style lang="scss" scoped>
-$primary: #D4A574;
-$primary-dark: #C8956C;
-$secondary: #9DB5A0;
-$cream: #FFF8F0;
-$beige: #F5EDE3;
-$text-primary: #5C4842;
-$text-secondary: #8B7355;
-$text-light: #B5A08A;
+// 固定颜色（收支色不随主题变化）
 $income-color: #7CB88F;
 $expense-color: #E8A598;
 
 .bankcard-page {
+  min-height: 100vh;
+  background: var(--gradient-bg);
   padding: 24rpx;
   padding-bottom: 40rpx;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      linear-gradient(var(--grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 60rpx 60rpx;
+    pointer-events: none;
+    z-index: 0;
+  }
 }
 
 .page-header {
   margin-bottom: 24rpx;
+  position: relative;
+  z-index: 1;
 
   .page-title {
     display: block;
     font-size: 36rpx;
     font-weight: 700;
-    color: $text-primary;
+    color: var(--text-primary);
     margin-bottom: 8rpx;
   }
 
   .page-subtitle {
     font-size: 26rpx;
-    color: $text-light;
+    color: var(--text-tertiary);
   }
 }
 
 // 添加按钮
 .add-section {
   margin-bottom: 24rpx;
+  position: relative;
+  z-index: 1;
 
   .add-btn {
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 28rpx;
-    background: linear-gradient(135deg, rgba(212, 165, 116, 0.1) 0%, rgba(212, 165, 116, 0.05) 100%);
-    border: 2rpx dashed rgba(212, 165, 116, 0.4);
+    background: var(--bg-card);
+    backdrop-filter: blur(20rpx);
+    border: 1rpx dashed var(--accent-blue);
     border-radius: 20rpx;
+    transition: all 0.3s;
+
+    &:active {
+      background: var(--bg-card-hover);
+      box-shadow: var(--shadow-glow);
+    }
 
     .add-icon {
       width: 44rpx;
       height: 44rpx;
-      background: $primary;
+      background: var(--gradient-primary);
       border-radius: 50%;
       color: #fff;
       font-size: 28rpx;
@@ -363,11 +405,12 @@ $expense-color: #E8A598;
       align-items: center;
       justify-content: center;
       margin-right: 14rpx;
+      box-shadow: var(--shadow-glow);
     }
 
     .add-text {
       font-size: 28rpx;
-      color: $primary;
+      color: var(--accent-cyan);
       font-weight: 500;
     }
   }
@@ -375,29 +418,33 @@ $expense-color: #E8A598;
 
 // 加载和空状态
 .loading-state, .empty-state {
-  background: linear-gradient(145deg, #FFFFFF 0%, #FFFCF9 100%);
+  background: var(--bg-card);
+  backdrop-filter: blur(20rpx);
   border-radius: 24rpx;
   padding: 80rpx 40rpx;
   text-align: center;
-  box-shadow: 0 8rpx 32rpx rgba(212, 165, 116, 0.12);
+  border: 1rpx solid var(--border-color);
+  position: relative;
+  z-index: 1;
 
   .empty-icon {
     display: block;
     font-size: 72rpx;
     margin-bottom: 20rpx;
+    color: var(--text-tertiary);
   }
 
   .empty-text {
     display: block;
     font-size: 28rpx;
-    color: $text-secondary;
+    color: var(--text-secondary);
     margin-bottom: 8rpx;
   }
 
   .empty-hint {
     display: block;
     font-size: 24rpx;
-    color: $text-light;
+    color: var(--text-tertiary);
   }
 }
 
@@ -406,20 +453,22 @@ $expense-color: #E8A598;
   display: flex;
   flex-direction: column;
   gap: 20rpx;
+  position: relative;
+  z-index: 1;
 }
 
 .bank-card {
   position: relative;
   border-radius: 24rpx;
   overflow: hidden;
-  box-shadow: 0 12rpx 40rpx rgba(0, 0, 0, 0.15);
+  box-shadow: 0 12rpx 40rpx rgba(0, 0, 0, 0.3);
 
   &.savings {
-    background: linear-gradient(135deg, #D4A574 0%, #C8956C 50%, #B8855C 100%);
+    background: linear-gradient(135deg, var(--accent-blue) 0%, #3a7bd5 50%, var(--accent-purple) 100%);
   }
 
   &.credit {
-    background: linear-gradient(135deg, #9DB5A0 0%, #7CA880 50%, #6B9B72 100%);
+    background: linear-gradient(135deg, var(--accent-purple) 0%, #9333ea 50%, #7c3aed 100%);
   }
 
   .card-pattern {
@@ -510,6 +559,11 @@ $expense-color: #E8A598;
       background: rgba(255, 255, 255, 0.2);
       border-radius: 12rpx;
       font-size: 24rpx;
+      transition: all 0.3s;
+
+      &:active {
+        background: rgba(255, 255, 255, 0.3);
+      }
 
       &.delete {
         background: rgba(255, 255, 255, 0.15);
@@ -521,25 +575,33 @@ $expense-color: #E8A598;
 // 资产统计
 .summary-card {
   margin-top: 24rpx;
-  background: linear-gradient(145deg, #FFFFFF 0%, #FFFCF9 100%);
+  background: var(--bg-card);
+  backdrop-filter: blur(20rpx);
   border-radius: 24rpx;
   padding: 28rpx;
-  box-shadow: 0 8rpx 32rpx rgba(212, 165, 116, 0.12);
-  border: 1rpx solid rgba(212, 165, 116, 0.1);
+  border: 1rpx solid var(--border-color);
+  position: relative;
+  z-index: 1;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 40rpx;
+    right: 40rpx;
+    height: 2rpx;
+    background: var(--gradient-primary);
+  }
 
   .summary-title {
     display: flex;
     align-items: center;
     font-size: 28rpx;
     font-weight: 600;
-    color: $text-primary;
+    color: var(--text-primary);
     margin-bottom: 20rpx;
     padding-bottom: 16rpx;
-    border-bottom: 2rpx dashed rgba(212, 165, 116, 0.2);
-
-    .icon {
-      margin-right: 10rpx;
-    }
+    border-bottom: 1rpx solid var(--border-color);
   }
 
   .summary-content {
@@ -551,31 +613,31 @@ $expense-color: #E8A598;
 
       .label {
         font-size: 26rpx;
-        color: $text-secondary;
+        color: var(--text-secondary);
       }
 
       .value {
         font-size: 28rpx;
         font-weight: 600;
-        color: $text-primary;
+        color: var(--text-primary);
 
         &.income {
           color: $income-color;
         }
 
         &.primary {
-          color: $primary;
+          color: var(--accent-cyan);
         }
       }
 
       &.total {
         margin-top: 10rpx;
         padding-top: 16rpx;
-        border-top: 1rpx solid rgba(212, 165, 116, 0.15);
+        border-top: 1rpx solid var(--border-color);
 
         .label {
           font-weight: 600;
-          color: $text-primary;
+          color: var(--text-secondary);
         }
 
         .value {
@@ -593,7 +655,8 @@ $expense-color: #E8A598;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(92, 72, 66, 0.5);
+  background: var(--mask-bg);
+  backdrop-filter: blur(10rpx);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -603,18 +666,20 @@ $expense-color: #E8A598;
 .dialog {
   width: 85%;
   max-height: 80vh;
-  background: linear-gradient(180deg, #FFFFFF 0%, $cream 100%);
+  background: var(--bg-secondary);
+  backdrop-filter: blur(20rpx);
   border-radius: 32rpx;
   overflow: hidden;
-  box-shadow: 0 20rpx 60rpx rgba(92, 72, 66, 0.25);
+  border: 1rpx solid var(--border-color);
+  box-shadow: var(--shadow-card);
 
   .dialog-header {
     padding: 32rpx;
     text-align: center;
     font-size: 32rpx;
     font-weight: 600;
-    color: $text-primary;
-    border-bottom: 2rpx dashed rgba(212, 165, 116, 0.3);
+    color: var(--text-primary);
+    border-bottom: 1rpx solid var(--border-color);
   }
 
   .dialog-body {
@@ -627,19 +692,33 @@ $expense-color: #E8A598;
       .label {
         display: block;
         font-size: 26rpx;
-        color: $text-secondary;
+        color: var(--text-secondary);
         margin-bottom: 10rpx;
         font-weight: 500;
       }
 
       .input, .picker-input {
         width: 100%;
-        background: $beige;
+        background: var(--input-bg);
         border-radius: 14rpx;
         padding: 20rpx;
         font-size: 28rpx;
-        color: $text-primary;
+        color: var(--text-primary);
         box-sizing: border-box;
+        border: 1rpx solid var(--border-color);
+        transition: all 0.3s;
+        outline: none;
+        -webkit-appearance: none;
+
+        &::placeholder {
+          color: var(--text-placeholder);
+        }
+
+        &:focus {
+          border-color: var(--input-focus-border);
+          background: var(--input-focus-bg);
+          box-shadow: var(--shadow-glow);
+        }
       }
 
       .picker-input {
@@ -649,7 +728,7 @@ $expense-color: #E8A598;
 
         .picker-arrow {
           font-size: 20rpx;
-          color: $text-light;
+          color: var(--text-tertiary);
         }
       }
 
@@ -663,9 +742,9 @@ $expense-color: #E8A598;
           flex-direction: column;
           align-items: center;
           padding: 24rpx;
-          background: $beige;
+          background: var(--bg-card);
           border-radius: 16rpx;
-          border: 2rpx solid transparent;
+          border: 1rpx solid var(--border-color);
           transition: all 0.3s;
 
           .type-icon {
@@ -675,15 +754,16 @@ $expense-color: #E8A598;
 
           .type-text {
             font-size: 26rpx;
-            color: $text-secondary;
+            color: var(--text-secondary);
           }
 
           &.active {
-            background: rgba(212, 165, 116, 0.1);
-            border-color: $primary;
+            background: rgba(74, 158, 255, 0.15);
+            border-color: var(--accent-blue);
+            box-shadow: var(--shadow-glow);
 
             .type-text {
-              color: $primary;
+              color: var(--accent-cyan);
               font-weight: 500;
             }
           }
@@ -694,7 +774,7 @@ $expense-color: #E8A598;
 
   .dialog-footer {
     display: flex;
-    border-top: 2rpx dashed rgba(212, 165, 116, 0.3);
+    border-top: 1rpx solid var(--border-color);
 
     button {
       flex: 1;
@@ -705,13 +785,13 @@ $expense-color: #E8A598;
       margin: 0;
 
       &.btn-cancel {
-        background: $cream;
-        color: $text-secondary;
+        background: var(--bg-card);
+        color: var(--text-secondary);
       }
 
       &.btn-confirm {
-        background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
-        color: #FFFDF9;
+        background: var(--gradient-primary);
+        color: #fff;
       }
     }
   }

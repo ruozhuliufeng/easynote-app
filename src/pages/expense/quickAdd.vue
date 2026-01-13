@@ -232,20 +232,14 @@ onMounted(fetchData)
 </script>
 
 <style lang="scss" scoped>
-$primary: #D4A574;
-$primary-dark: #C8956C;
-$secondary: #9DB5A0;
-$cream: #FFF8F0;
-$beige: #F5EDE3;
-$text-primary: #5C4842;
-$text-secondary: #8B7355;
-$text-light: #B5A08A;
+// 固定颜色（收支色不随主题变化）
 $income-color: #7CB88F;
 $expense-color: #E8A598;
 
 .quick-add-page {
   min-height: 100vh;
-  background: rgba(92, 72, 66, 0.5);
+  background: var(--mask-bg);
+  backdrop-filter: blur(10rpx);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -255,10 +249,23 @@ $expense-color: #E8A598;
 .dialog-card {
   width: 100%;
   max-width: 700rpx;
-  background: linear-gradient(180deg, #FFFFFF 0%, $cream 100%);
+  background: var(--bg-secondary);
+  backdrop-filter: blur(20rpx);
   border-radius: 32rpx;
   overflow: hidden;
-  box-shadow: 0 20rpx 60rpx rgba(92, 72, 66, 0.25);
+  border: 1rpx solid var(--border-color);
+  box-shadow: var(--shadow-card);
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 40rpx;
+    right: 40rpx;
+    height: 2rpx;
+    background: var(--gradient-primary);
+  }
 }
 
 .dialog-header {
@@ -266,12 +273,12 @@ $expense-color: #E8A598;
   align-items: center;
   justify-content: space-between;
   padding: 32rpx;
-  border-bottom: 2rpx dashed rgba(212, 165, 116, 0.3);
+  border-bottom: 1rpx solid var(--border-color);
 
   .dialog-title {
     font-size: 34rpx;
     font-weight: 600;
-    color: $text-primary;
+    color: var(--text-primary);
   }
 
   .close-btn {
@@ -281,7 +288,7 @@ $expense-color: #E8A598;
     align-items: center;
     justify-content: center;
     font-size: 32rpx;
-    color: $text-light;
+    color: var(--text-tertiary);
   }
 }
 
@@ -293,11 +300,23 @@ $expense-color: #E8A598;
 
 // 金额区域
 .amount-section {
-  background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+  background: var(--gradient-primary);
   border-radius: 20rpx;
   padding: 28rpx;
   margin-bottom: 24rpx;
   text-align: center;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+  }
 
   .amount-label {
     display: block;
@@ -346,7 +365,7 @@ $expense-color: #E8A598;
   .label {
     display: block;
     font-size: 26rpx;
-    color: $text-secondary;
+    color: var(--text-secondary);
     margin-bottom: 12rpx;
     font-weight: 500;
   }
@@ -355,26 +374,41 @@ $expense-color: #E8A598;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: $beige;
+    background: var(--input-bg);
     border-radius: 14rpx;
     padding: 20rpx;
     font-size: 28rpx;
-    color: $text-primary;
+    color: var(--text-primary);
+    border: 1rpx solid var(--border-color);
 
     .arrow {
-      color: $text-light;
+      color: var(--text-tertiary);
       font-size: 28rpx;
     }
   }
 
   .remark-input {
     width: 100%;
-    background: $beige;
+    background: var(--input-bg);
     border-radius: 14rpx;
     padding: 20rpx;
     font-size: 28rpx;
-    color: $text-primary;
+    color: var(--text-primary);
     box-sizing: border-box;
+    border: 1rpx solid var(--border-color);
+    transition: all 0.3s;
+    outline: none;
+    -webkit-appearance: none;
+
+    &::placeholder {
+      color: var(--text-placeholder);
+    }
+
+    &:focus {
+      border-color: var(--input-focus-border);
+      background: var(--input-focus-bg);
+      box-shadow: var(--shadow-glow);
+    }
   }
 }
 
@@ -389,14 +423,15 @@ $expense-color: #E8A598;
     flex-direction: column;
     align-items: center;
     padding: 20rpx 12rpx;
-    background: $beige;
+    background: var(--bg-card);
     border-radius: 14rpx;
-    border: 2rpx solid transparent;
-    transition: all 0.2s;
+    border: 1rpx solid var(--border-color);
+    transition: all 0.3s;
 
     &.active {
-      background: rgba(212, 165, 116, 0.15);
-      border-color: $primary;
+      background: rgba(74, 158, 255, 0.15);
+      border-color: var(--accent-blue);
+      box-shadow: var(--shadow-glow);
     }
 
     .cat-icon {
@@ -406,7 +441,7 @@ $expense-color: #E8A598;
 
     .cat-name {
       font-size: 22rpx;
-      color: $text-secondary;
+      color: var(--text-secondary);
       text-align: center;
     }
   }
@@ -415,7 +450,7 @@ $expense-color: #E8A598;
 // 底部按钮
 .dialog-footer {
   display: flex;
-  border-top: 2rpx dashed rgba(212, 165, 116, 0.3);
+  border-top: 1rpx solid var(--border-color);
 
   button {
     flex: 1;
@@ -426,13 +461,13 @@ $expense-color: #E8A598;
     margin: 0;
 
     &.btn-cancel {
-      background: $cream;
-      color: $text-secondary;
+      background: var(--bg-card);
+      color: var(--text-secondary);
     }
 
     &.btn-confirm {
-      background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
-      color: #FFFDF9;
+      background: var(--gradient-primary);
+      color: #fff;
 
       &[disabled] {
         opacity: 0.6;

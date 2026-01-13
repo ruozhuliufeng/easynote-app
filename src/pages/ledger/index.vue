@@ -9,7 +9,9 @@
     <!-- 添加按钮 -->
     <view class="add-section" @click="openDialog()">
       <view class="add-btn">
-        <text class="add-icon">+</text>
+        <view class="add-icon">
+          <uni-icons type="plus" size="20" color="#fff" />
+        </view>
         <text class="add-text">创建新账本</text>
       </view>
     </view>
@@ -21,7 +23,9 @@
       </view>
 
       <view v-else-if="ledgers.length === 0" class="empty-state">
-        <text class="empty-icon">--</text>
+        <view class="empty-icon">
+          <uni-icons type="folder" size="48" color="var(--text-tertiary)" />
+        </view>
         <text class="empty-text">还没有创建账本</text>
         <text class="empty-hint">点击上方按钮创建您的第一个账本~</text>
       </view>
@@ -29,7 +33,9 @@
       <view v-else>
         <view v-for="ledger in ledgers" :key="ledger.id" class="ledger-card">
           <view class="ledger-header">
-            <view class="ledger-icon">{{ ledger.isFamilyLedger ? '家' : '本' }}</view>
+            <view class="ledger-icon">
+              <uni-icons :type="ledger.isFamilyLedger ? 'staff-filled' : 'wallet-filled'" size="28" :color="ledger.isFamilyLedger ? '#a855f7' : '#4a9eff'" />
+            </view>
             <view class="ledger-title">
               <text class="name">{{ ledger.name }}</text>
               <text class="tag" :class="ledger.isFamilyLedger ? 'family' : 'personal'">
@@ -71,18 +77,30 @@
 
     <!-- 创建/编辑弹窗 -->
     <view v-if="showDialog" class="dialog-mask" @click="showDialog = false">
-      <view class="dialog" @click.stop>
+      <view class="dialog" :key="dialogKey" @click.stop>
         <view class="dialog-header">
           <text>{{ editId ? '编辑账本' : '创建账本' }}</text>
         </view>
-        <view class="dialog-body">
+        <view class="dialog-body" @click.stop>
           <view class="form-item">
             <text class="label">账本名称</text>
-            <input class="input" v-model="form.name" placeholder="给账本起个名字吧~" />
+            <input
+              class="input"
+              v-model="form.name"
+              placeholder="给账本起个名字吧~"
+              :adjust-position="true"
+              @click.stop
+            />
           </view>
           <view class="form-item">
             <text class="label">账本描述</text>
-            <textarea class="textarea" v-model="form.description" placeholder="写点描述吧（选填）" />
+            <textarea
+              class="textarea"
+              v-model="form.description"
+              placeholder="写点描述吧（选填）"
+              :adjust-position="true"
+              @click.stop
+            />
           </view>
         </view>
         <view class="dialog-footer">
@@ -106,6 +124,7 @@ import CustomTabBar from '@/components/CustomTabBar.vue'
 const ledgers = ref<Ledger[]>([])
 const loading = ref(false)
 const showDialog = ref(false)
+const dialogKey = ref(0)
 const editId = ref<number | null>(null)
 
 const form = reactive({
@@ -139,6 +158,7 @@ const openDialog = (ledger?: Ledger) => {
     form.name = ''
     form.description = ''
   }
+  dialogKey.value++
   showDialog.value = true
 }
 
@@ -183,121 +203,157 @@ onShow(() => fetchLedgers())
 </script>
 
 <style lang="scss" scoped>
-$primary: #D4A574;
-$primary-dark: #C8956C;
-$secondary: #9DB5A0;
-$cream: #FFF8F0;
-$beige: #F5EDE3;
-$text-primary: #5C4842;
-$text-secondary: #8B7355;
-$text-light: #B5A08A;
+// 固定颜色（收支色不随主题变化）
 $income-color: #7CB88F;
 $expense-color: #E8A598;
 
 .ledger-page {
+  min-height: 100vh;
+  background: var(--gradient-bg);
   padding: 24rpx;
   padding-bottom: 140rpx;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image:
+      linear-gradient(var(--grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 60rpx 60rpx;
+    pointer-events: none;
+    z-index: 0;
+  }
 }
 
 .page-header {
   margin-bottom: 24rpx;
+  position: relative;
+  z-index: 1;
 
   .page-title {
     display: block;
     font-size: 36rpx;
     font-weight: 700;
-    color: $text-primary;
+    color: var(--text-primary);
     margin-bottom: 8rpx;
   }
 
   .page-subtitle {
     font-size: 26rpx;
-    color: $text-light;
+    color: var(--text-tertiary);
   }
 }
 
 .add-section {
   margin-bottom: 24rpx;
+  position: relative;
+  z-index: 1;
 
   .add-btn {
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 32rpx;
-    background: linear-gradient(145deg, #FFFFFF 0%, #FFFCF9 100%);
-    border: 2rpx dashed rgba(212, 165, 116, 0.4);
+    background: var(--bg-card);
+    backdrop-filter: blur(20rpx);
+    border: 1rpx dashed var(--accent-blue);
     border-radius: 20rpx;
     transition: all 0.3s;
 
     &:active {
-      background: rgba(212, 165, 116, 0.1);
+      background: var(--bg-card-hover);
+      box-shadow: var(--shadow-glow);
     }
 
     .add-icon {
       width: 48rpx;
       height: 48rpx;
-      background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+      background: var(--gradient-primary);
       border-radius: 50%;
-      color: #fff;
-      font-size: 32rpx;
       display: flex;
       align-items: center;
       justify-content: center;
       margin-right: 16rpx;
+      box-shadow: var(--shadow-glow);
     }
 
     .add-text {
       font-size: 28rpx;
-      color: $primary;
+      color: var(--accent-cyan);
       font-weight: 500;
     }
   }
 }
 
 .loading-state, .empty-state {
-  background: linear-gradient(145deg, #FFFFFF 0%, #FFFCF9 100%);
+  background: var(--bg-card);
+  backdrop-filter: blur(20rpx);
   border-radius: 24rpx;
   padding: 80rpx 40rpx;
   text-align: center;
-  box-shadow: 0 8rpx 32rpx rgba(212, 165, 116, 0.12);
+  border: 1rpx solid var(--border-color);
+  position: relative;
+  z-index: 1;
 
   .empty-icon {
-    display: block;
-    font-size: 72rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     margin-bottom: 20rpx;
   }
 
   .empty-text {
     display: block;
     font-size: 28rpx;
-    color: $text-secondary;
+    color: var(--text-secondary);
     margin-bottom: 8rpx;
   }
 
   .empty-hint {
     display: block;
     font-size: 24rpx;
-    color: $text-light;
+    color: var(--text-tertiary);
   }
 }
 
 .ledger-card {
-  background: linear-gradient(145deg, #FFFFFF 0%, #FFFCF9 100%);
+  background: var(--bg-card);
+  backdrop-filter: blur(20rpx);
   border-radius: 24rpx;
   padding: 28rpx;
   margin-bottom: 20rpx;
-  box-shadow: 0 8rpx 32rpx rgba(212, 165, 116, 0.12);
-  border: 1rpx solid rgba(212, 165, 116, 0.08);
+  border: 1rpx solid var(--border-color);
+  position: relative;
+  z-index: 1;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 40rpx;
+    right: 40rpx;
+    height: 2rpx;
+    background: var(--gradient-primary);
+  }
 
   .ledger-header {
     display: flex;
     align-items: center;
     margin-bottom: 20rpx;
     padding-bottom: 20rpx;
-    border-bottom: 1rpx dashed rgba(212, 165, 116, 0.2);
+    border-bottom: 1rpx solid var(--border-color);
 
     .ledger-icon {
-      font-size: 44rpx;
+      width: 56rpx;
+      height: 56rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       margin-right: 16rpx;
     }
 
@@ -306,7 +362,7 @@ $expense-color: #E8A598;
         display: block;
         font-size: 32rpx;
         font-weight: 600;
-        color: $text-primary;
+        color: var(--text-primary);
         margin-bottom: 6rpx;
       }
 
@@ -316,13 +372,13 @@ $expense-color: #E8A598;
         border-radius: 16rpx;
 
         &.family {
-          background: rgba(212, 165, 116, 0.15);
-          color: $primary-dark;
+          background: rgba(168, 85, 247, 0.2);
+          color: var(--accent-purple);
         }
 
         &.personal {
-          background: rgba(157, 181, 160, 0.15);
-          color: #6B9B72;
+          background: rgba(74, 158, 255, 0.2);
+          color: var(--accent-blue);
         }
       }
     }
@@ -341,7 +397,7 @@ $expense-color: #E8A598;
         .label {
           display: block;
           font-size: 24rpx;
-          color: $text-light;
+          color: var(--text-tertiary);
           margin-bottom: 6rpx;
         }
 
@@ -366,15 +422,24 @@ $expense-color: #E8A598;
       padding: 16rpx;
       border-radius: 12rpx;
       font-size: 26rpx;
+      transition: all 0.3s;
 
       &.edit {
-        background: rgba(212, 165, 116, 0.1);
-        color: $primary-dark;
+        background: rgba(74, 158, 255, 0.15);
+        color: var(--accent-blue);
+
+        &:active {
+          background: rgba(74, 158, 255, 0.25);
+        }
       }
 
       &.delete {
-        background: rgba(232, 165, 152, 0.1);
+        background: var(--expense-bg);
         color: $expense-color;
+
+        &:active {
+          background: rgba(232, 165, 152, 0.25);
+        }
       }
     }
   }
@@ -386,7 +451,7 @@ $expense-color: #E8A598;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(92, 72, 66, 0.5);
+  background: rgba(0, 0, 0, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -395,18 +460,19 @@ $expense-color: #E8A598;
 
 .dialog {
   width: 85%;
-  background: linear-gradient(180deg, #FFFFFF 0%, $cream 100%);
+  background: var(--bg-secondary);
   border-radius: 32rpx;
   overflow: hidden;
-  box-shadow: 0 20rpx 60rpx rgba(92, 72, 66, 0.25);
+  border: 1rpx solid var(--border-color);
+  box-shadow: var(--shadow-card);
 
   .dialog-header {
     padding: 36rpx;
     text-align: center;
     font-size: 34rpx;
     font-weight: 600;
-    color: $text-primary;
-    border-bottom: 2rpx dashed rgba(212, 165, 116, 0.3);
+    color: var(--text-primary);
+    border-bottom: 1rpx solid var(--border-color);
   }
 
   .dialog-body {
@@ -418,19 +484,22 @@ $expense-color: #E8A598;
       .label {
         display: block;
         font-size: 26rpx;
-        color: $text-secondary;
+        color: var(--text-secondary);
         margin-bottom: 12rpx;
         font-weight: 500;
       }
 
       .input, .textarea {
         width: 100%;
-        background: $beige;
+        height: auto;
+        min-height: 80rpx;
+        background: var(--input-bg);
         border-radius: 16rpx;
         padding: 24rpx;
         font-size: 28rpx;
-        color: $text-primary;
+        color: var(--text-primary);
         box-sizing: border-box;
+        border: 1rpx solid var(--border-color);
       }
 
       .textarea {
@@ -441,7 +510,7 @@ $expense-color: #E8A598;
 
   .dialog-footer {
     display: flex;
-    border-top: 2rpx dashed rgba(212, 165, 116, 0.3);
+    border-top: 1rpx solid var(--border-color);
 
     button {
       flex: 1;
@@ -452,13 +521,13 @@ $expense-color: #E8A598;
       margin: 0;
 
       &.btn-cancel {
-        background: $cream;
-        color: $text-secondary;
+        background: var(--bg-card);
+        color: var(--text-secondary);
       }
 
       &.btn-confirm {
-        background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
-        color: #FFFDF9;
+        background: var(--gradient-primary);
+        color: #fff;
       }
     }
   }

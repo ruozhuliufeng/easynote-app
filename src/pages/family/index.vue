@@ -9,14 +9,16 @@
     <!-- 无家庭状态 -->
     <view v-if="!family && !loading" class="no-family">
       <view class="empty-card">
-        <text class="empty-icon">家</text>
+        <view class="empty-icon">
+          <uni-icons type="home" size="48" color="var(--text-tertiary)" />
+        </view>
         <text class="empty-text">您还没有加入任何家庭</text>
         <text class="empty-hint">创建或加入一个家庭，开始共同记账吧~</text>
         <view class="action-btns">
-          <button class="btn-primary" @click="showCreateDialog = true">
+          <button class="btn-primary" @click="openCreateDialog">
             <text>创建家庭</text>
           </button>
-          <button class="btn-secondary" @click="showJoinDialog = true">
+          <button class="btn-secondary" @click="openJoinDialog">
             <text>加入家庭</text>
           </button>
         </view>
@@ -28,12 +30,16 @@
       <!-- 家庭信息卡片 -->
       <view class="family-card">
         <view class="family-header">
-          <view class="family-icon">家</view>
+          <view class="family-icon">
+            <uni-icons type="home-filled" size="32" color="var(--accent-cyan)" />
+          </view>
           <view class="family-title">
             <text class="family-name">{{ family.name }}</text>
             <text class="family-desc">{{ family.description || '温馨的家' }}</text>
           </view>
-          <text v-if="isOwner" class="edit-btn" @click="openEditDialog">编</text>
+          <view v-if="isOwner" class="edit-btn" @click="openEditDialog">
+            <uni-icons type="compose" size="22" color="var(--accent-cyan)" />
+          </view>
         </view>
 
         <view class="family-stats">
@@ -97,18 +103,31 @@
 
     <!-- 创建家庭弹窗 -->
     <view v-if="showCreateDialog" class="dialog-mask" @click="showCreateDialog = false">
-      <view class="dialog" @click.stop>
+      <view class="dialog" :key="'create'+dialogKey" @click.stop>
         <view class="dialog-header">
           <text>创建家庭</text>
         </view>
-        <view class="dialog-body">
+        <view class="dialog-body" @click.stop>
           <view class="form-item">
             <text class="label">家庭名称</text>
-            <input class="input" v-model="createForm.name" placeholder="给家庭起个温馨的名字~" />
+            <input
+              class="input"
+              v-model="createForm.name"
+              placeholder="给家庭起个温馨的名字~"
+              :focus="showCreateDialog"
+              :adjust-position="true"
+              @click.stop
+            />
           </view>
           <view class="form-item">
             <text class="label">家庭描述</text>
-            <textarea class="textarea" v-model="createForm.description" placeholder="写点描述吧（选填）" />
+            <textarea
+              class="textarea"
+              v-model="createForm.description"
+              placeholder="写点描述吧（选填）"
+              :adjust-position="true"
+              @click.stop
+            />
           </view>
         </view>
         <view class="dialog-footer">
@@ -120,14 +139,21 @@
 
     <!-- 加入家庭弹窗 -->
     <view v-if="showJoinDialog" class="dialog-mask" @click="showJoinDialog = false">
-      <view class="dialog" @click.stop>
+      <view class="dialog" :key="'join'+dialogKey" @click.stop>
         <view class="dialog-header">
           <text>加入家庭</text>
         </view>
-        <view class="dialog-body">
+        <view class="dialog-body" @click.stop>
           <view class="form-item">
             <text class="label">邀请码</text>
-            <input class="input" v-model="inviteCode" placeholder="请输入家庭邀请码" />
+            <input
+              class="input"
+              v-model="inviteCode"
+              placeholder="请输入家庭邀请码"
+              :focus="showJoinDialog"
+              :adjust-position="true"
+              @click.stop
+            />
           </view>
           <text class="form-hint">向家庭创建者索取邀请码</text>
         </view>
@@ -140,18 +166,31 @@
 
     <!-- 编辑家庭弹窗 -->
     <view v-if="showEditDialog" class="dialog-mask" @click="showEditDialog = false">
-      <view class="dialog" @click.stop>
+      <view class="dialog" :key="'edit'+dialogKey" @click.stop>
         <view class="dialog-header">
           <text>编辑家庭</text>
         </view>
-        <view class="dialog-body">
+        <view class="dialog-body" @click.stop>
           <view class="form-item">
             <text class="label">家庭名称</text>
-            <input class="input" v-model="editForm.name" placeholder="请输入家庭名称" />
+            <input
+              class="input"
+              v-model="editForm.name"
+              placeholder="请输入家庭名称"
+              :focus="showEditDialog"
+              :adjust-position="true"
+              @click.stop
+            />
           </view>
           <view class="form-item">
             <text class="label">家庭描述</text>
-            <textarea class="textarea" v-model="editForm.description" placeholder="请输入家庭描述" />
+            <textarea
+              class="textarea"
+              v-model="editForm.description"
+              placeholder="请输入家庭描述"
+              :adjust-position="true"
+              @click.stop
+            />
           </view>
         </view>
         <view class="dialog-footer">
@@ -191,10 +230,24 @@ const loading = ref(false)
 const showCreateDialog = ref(false)
 const showJoinDialog = ref(false)
 const showEditDialog = ref(false)
+const dialogKey = ref(0)
 
 const createForm = reactive({ name: '', description: '' })
 const editForm = reactive({ name: '', description: '' })
 const inviteCode = ref('')
+
+const openCreateDialog = () => {
+  createForm.name = ''
+  createForm.description = ''
+  dialogKey.value++
+  showCreateDialog.value = true
+}
+
+const openJoinDialog = () => {
+  inviteCode.value = ''
+  dialogKey.value++
+  showJoinDialog.value = true
+}
 
 const isOwner = computed(() => {
   if (!family.value) return false
@@ -269,6 +322,7 @@ const openEditDialog = () => {
     editForm.name = family.value.name
     editForm.description = family.value.description || ''
   }
+  dialogKey.value++
   showEditDialog.value = true
 }
 
@@ -352,58 +406,73 @@ onShow(() => fetchFamily())
 </script>
 
 <style lang="scss" scoped>
-$primary: #D4A574;
-$primary-dark: #C8956C;
-$secondary: #9DB5A0;
-$cream: #FFF8F0;
-$beige: #F5EDE3;
-$text-primary: #5C4842;
-$text-secondary: #8B7355;
-$text-light: #B5A08A;
+// 固定颜色（收支色不随主题变化）
 $income-color: #7CB88F;
 $expense-color: #E8A598;
 
 .family-page {
+  min-height: 100vh;
+  background: var(--gradient-bg);
   padding: 24rpx;
   padding-bottom: 140rpx;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      linear-gradient(var(--grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 60rpx 60rpx;
+    pointer-events: none;
+    z-index: 0;
+  }
 }
 
 .page-header {
   margin-bottom: 24rpx;
+  position: relative;
+  z-index: 1;
 
   .page-title {
     display: block;
     font-size: 36rpx;
     font-weight: 700;
-    color: $text-primary;
+    color: var(--text-primary);
     margin-bottom: 8rpx;
   }
 
   .page-subtitle {
     font-size: 26rpx;
-    color: $text-light;
+    color: var(--text-tertiary);
   }
 }
 
 // 无家庭状态
 .no-family {
+  position: relative;
+  z-index: 1;
+
   .empty-card {
-    background: linear-gradient(145deg, #FFFFFF 0%, #FFFCF9 100%);
+    background: var(--bg-card);
+    backdrop-filter: blur(20rpx);
     border-radius: 24rpx;
     padding: 60rpx 40rpx;
     text-align: center;
-    box-shadow: 0 8rpx 32rpx rgba(212, 165, 116, 0.12);
+    border: 1rpx solid var(--border-color);
 
     .empty-icon {
-      display: block;
-      font-size: 80rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       margin-bottom: 20rpx;
     }
 
     .empty-text {
       display: block;
       font-size: 30rpx;
-      color: $text-primary;
+      color: var(--text-primary);
       font-weight: 500;
       margin-bottom: 10rpx;
     }
@@ -411,7 +480,7 @@ $expense-color: #E8A598;
     .empty-hint {
       display: block;
       font-size: 26rpx;
-      color: $text-light;
+      color: var(--text-tertiary);
       margin-bottom: 40rpx;
     }
 
@@ -437,15 +506,15 @@ $expense-color: #E8A598;
       }
 
       .btn-primary {
-        background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
-        color: #FFFDF9;
-        box-shadow: 0 8rpx 24rpx rgba(212, 165, 116, 0.3);
+        background: var(--gradient-primary);
+        color: #fff;
+        box-shadow: var(--shadow-glow);
       }
 
       .btn-secondary {
-        background: linear-gradient(135deg, rgba(157, 181, 160, 0.15) 0%, rgba(157, 181, 160, 0.1) 100%);
-        color: $secondary;
-        border: 2rpx solid rgba(157, 181, 160, 0.3);
+        background: var(--bg-card);
+        color: var(--accent-cyan);
+        border: 1rpx solid rgba(34, 211, 238, 0.3);
       }
     }
   }
@@ -453,22 +522,38 @@ $expense-color: #E8A598;
 
 // 家庭信息卡片
 .family-card {
-  background: linear-gradient(145deg, #FFFFFF 0%, #FFFCF9 100%);
+  background: var(--bg-card);
+  backdrop-filter: blur(20rpx);
   border-radius: 24rpx;
   padding: 28rpx;
   margin-bottom: 24rpx;
-  box-shadow: 0 8rpx 32rpx rgba(212, 165, 116, 0.12);
-  border: 1rpx solid rgba(212, 165, 116, 0.1);
+  border: 1rpx solid var(--border-color);
+  position: relative;
+  z-index: 1;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 40rpx;
+    right: 40rpx;
+    height: 2rpx;
+    background: var(--gradient-primary);
+  }
 
   .family-header {
     display: flex;
     align-items: center;
     margin-bottom: 24rpx;
     padding-bottom: 20rpx;
-    border-bottom: 2rpx dashed rgba(212, 165, 116, 0.2);
+    border-bottom: 1rpx solid var(--border-color);
 
     .family-icon {
-      font-size: 48rpx;
+      width: 56rpx;
+      height: 56rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       margin-right: 16rpx;
     }
 
@@ -479,19 +564,21 @@ $expense-color: #E8A598;
         display: block;
         font-size: 32rpx;
         font-weight: 600;
-        color: $text-primary;
+        color: var(--text-primary);
         margin-bottom: 4rpx;
       }
 
       .family-desc {
         font-size: 24rpx;
-        color: $text-light;
+        color: var(--text-tertiary);
       }
     }
 
     .edit-btn {
-      font-size: 28rpx;
       padding: 10rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
   }
 
@@ -508,7 +595,7 @@ $expense-color: #E8A598;
         display: block;
         font-size: 36rpx;
         font-weight: 600;
-        color: $primary;
+        color: var(--accent-cyan);
         margin-bottom: 6rpx;
 
         &.invite-code {
@@ -520,14 +607,14 @@ $expense-color: #E8A598;
 
       .stat-label {
         font-size: 24rpx;
-        color: $text-light;
+        color: var(--text-tertiary);
       }
     }
 
     .stat-divider {
       width: 1rpx;
       height: 60rpx;
-      background: linear-gradient(180deg, transparent, rgba(212, 165, 116, 0.3), transparent);
+      background: linear-gradient(180deg, transparent, var(--border-color), transparent);
     }
   }
 
@@ -541,15 +628,24 @@ $expense-color: #E8A598;
       padding: 18rpx;
       border-radius: 14rpx;
       font-size: 26rpx;
+      transition: all 0.3s;
 
       &.copy {
-        background: rgba(212, 165, 116, 0.1);
-        color: $primary-dark;
+        background: rgba(74, 158, 255, 0.15);
+        color: var(--accent-blue);
+
+        &:active {
+          background: rgba(74, 158, 255, 0.25);
+        }
       }
 
       &.leave {
-        background: rgba(232, 165, 152, 0.1);
+        background: var(--expense-bg);
         color: $expense-color;
+
+        &:active {
+          background: rgba(232, 165, 152, 0.25);
+        }
       }
     }
   }
@@ -557,12 +653,15 @@ $expense-color: #E8A598;
 
 // 成员列表
 .member-section {
+  position: relative;
+  z-index: 1;
+
   .section-title {
     display: flex;
     align-items: center;
     font-size: 30rpx;
     font-weight: 600;
-    color: $text-primary;
+    color: var(--text-primary);
     margin-bottom: 20rpx;
 
     .icon {
@@ -579,11 +678,11 @@ $expense-color: #E8A598;
   .member-card {
     display: flex;
     align-items: center;
-    background: linear-gradient(145deg, #FFFFFF 0%, #FFFCF9 100%);
+    background: var(--bg-card);
+    backdrop-filter: blur(20rpx);
     border-radius: 20rpx;
     padding: 24rpx;
-    box-shadow: 0 6rpx 20rpx rgba(212, 165, 116, 0.1);
-    border: 1rpx solid rgba(212, 165, 116, 0.08);
+    border: 1rpx solid var(--border-color);
 
     .member-avatar {
       width: 80rpx;
@@ -597,15 +696,17 @@ $expense-color: #E8A598;
       margin-right: 20rpx;
 
       &.owner {
-        background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+        background: var(--gradient-primary);
+        box-shadow: var(--shadow-glow);
       }
 
       &.admin {
-        background: linear-gradient(135deg, $secondary 0%, #7CA880 100%);
+        background: linear-gradient(135deg, var(--accent-purple) 0%, #9333ea 100%);
+        box-shadow: 0 0 15rpx rgba(168, 85, 247, 0.4);
       }
 
       &.member {
-        background: linear-gradient(135deg, #B5A08A 0%, #9A8775 100%);
+        background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
       }
     }
 
@@ -621,7 +722,7 @@ $expense-color: #E8A598;
         .member-name {
           font-size: 28rpx;
           font-weight: 500;
-          color: $text-primary;
+          color: var(--text-primary);
         }
 
         .member-role {
@@ -630,31 +731,31 @@ $expense-color: #E8A598;
           border-radius: 12rpx;
 
           &.owner {
-            background: rgba(212, 165, 116, 0.15);
-            color: $primary-dark;
+            background: rgba(74, 158, 255, 0.2);
+            color: var(--accent-blue);
           }
 
           &.admin {
-            background: rgba(157, 181, 160, 0.15);
-            color: #6B9B72;
+            background: rgba(168, 85, 247, 0.2);
+            color: var(--accent-purple);
           }
 
           &.member {
-            background: rgba(181, 160, 138, 0.15);
-            color: $text-secondary;
+            background: var(--bg-card);
+            color: var(--text-secondary);
           }
         }
       }
 
       .member-join {
         font-size: 22rpx;
-        color: $text-light;
+        color: var(--text-tertiary);
       }
     }
 
     .remove-btn {
       padding: 12rpx 20rpx;
-      background: rgba(232, 165, 152, 0.1);
+      background: var(--expense-bg);
       border-radius: 10rpx;
       font-size: 24rpx;
       color: $expense-color;
@@ -664,12 +765,15 @@ $expense-color: #E8A598;
 
 // 加载状态
 .loading-state {
-  background: linear-gradient(145deg, #FFFFFF 0%, #FFFCF9 100%);
+  background: var(--bg-card);
+  backdrop-filter: blur(20rpx);
   border-radius: 24rpx;
   padding: 60rpx;
   text-align: center;
-  box-shadow: 0 8rpx 32rpx rgba(212, 165, 116, 0.12);
-  color: $text-light;
+  border: 1rpx solid var(--border-color);
+  color: var(--text-tertiary);
+  position: relative;
+  z-index: 1;
 }
 
 // 弹窗样式
@@ -679,7 +783,7 @@ $expense-color: #E8A598;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(92, 72, 66, 0.5);
+  background: rgba(0, 0, 0, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -688,18 +792,19 @@ $expense-color: #E8A598;
 
 .dialog {
   width: 85%;
-  background: linear-gradient(180deg, #FFFFFF 0%, $cream 100%);
+  background: var(--bg-secondary);
   border-radius: 32rpx;
   overflow: hidden;
-  box-shadow: 0 20rpx 60rpx rgba(92, 72, 66, 0.25);
+  border: 1rpx solid var(--border-color);
+  box-shadow: var(--shadow-card);
 
   .dialog-header {
     padding: 32rpx;
     text-align: center;
     font-size: 32rpx;
     font-weight: 600;
-    color: $text-primary;
-    border-bottom: 2rpx dashed rgba(212, 165, 116, 0.3);
+    color: var(--text-primary);
+    border-bottom: 1rpx solid var(--border-color);
   }
 
   .dialog-body {
@@ -711,19 +816,22 @@ $expense-color: #E8A598;
       .label {
         display: block;
         font-size: 26rpx;
-        color: $text-secondary;
+        color: var(--text-secondary);
         margin-bottom: 10rpx;
         font-weight: 500;
       }
 
       .input, .textarea {
         width: 100%;
-        background: $beige;
+        height: auto;
+        min-height: 80rpx;
+        background: var(--input-bg);
         border-radius: 14rpx;
         padding: 20rpx;
         font-size: 28rpx;
-        color: $text-primary;
+        color: var(--text-primary);
         box-sizing: border-box;
+        border: 1rpx solid var(--border-color);
       }
 
       .textarea {
@@ -734,7 +842,7 @@ $expense-color: #E8A598;
     .form-hint {
       display: block;
       font-size: 24rpx;
-      color: $text-light;
+      color: var(--text-tertiary);
       text-align: center;
       margin-top: 10rpx;
     }
@@ -742,7 +850,7 @@ $expense-color: #E8A598;
 
   .dialog-footer {
     display: flex;
-    border-top: 2rpx dashed rgba(212, 165, 116, 0.3);
+    border-top: 1rpx solid var(--border-color);
 
     button {
       flex: 1;
@@ -753,13 +861,13 @@ $expense-color: #E8A598;
       margin: 0;
 
       &.btn-cancel {
-        background: $cream;
-        color: $text-secondary;
+        background: var(--bg-card);
+        color: var(--text-secondary);
       }
 
       &.btn-confirm {
-        background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
-        color: #FFFDF9;
+        background: var(--gradient-primary);
+        color: #fff;
       }
     }
   }

@@ -43,25 +43,25 @@
       <view class="quick-grid">
         <view class="quick-item" @click="goToPage('/pages/income/index')">
           <view class="quick-icon income">
-            <text class="icon-text">+</text>
+            <uni-icons type="plus-filled" size="28" color="#7CB88F" />
           </view>
           <text class="quick-text">记收入</text>
         </view>
         <view class="quick-item" @click="goToPage('/pages/expense/index')">
           <view class="quick-icon expense">
-            <text class="icon-text">-</text>
+            <uni-icons type="minus-filled" size="28" color="#E8A598" />
           </view>
           <text class="quick-text">记支出</text>
         </view>
         <view class="quick-item" @click="goToPage('/pages/bankcard/index')">
           <view class="quick-icon bankcard">
-            <text class="icon-text">卡</text>
+            <uni-icons type="wallet-filled" size="28" color="#4a9eff" />
           </view>
           <text class="quick-text">银行卡</text>
         </view>
         <view class="quick-item" @click="uni.switchTab({ url: '/pages/family/index' })">
           <view class="quick-icon family">
-            <text class="icon-text">家</text>
+            <uni-icons type="staff-filled" size="28" color="#a855f7" />
           </view>
           <text class="quick-text">家庭</text>
         </view>
@@ -82,14 +82,18 @@
       </view>
 
       <view v-else-if="ledgers.length === 0" class="empty-state">
-        <text class="empty-icon">--</text>
+        <view class="empty-icon">
+          <uni-icons type="folder" size="48" color="var(--text-tertiary)" />
+        </view>
         <text class="empty-text">还没有账本哦</text>
         <text class="empty-hint">快去创建一个，开始记录生活~</text>
       </view>
 
       <view v-else class="ledger-list">
         <view v-for="ledger in ledgers.slice(0, 3)" :key="ledger.id" class="ledger-item">
-          <view class="ledger-icon">{{ ledger.isFamilyLedger ? '家' : '本' }}</view>
+          <view class="ledger-icon">
+            <uni-icons :type="ledger.isFamilyLedger ? 'staff-filled' : 'wallet-filled'" size="28" :color="ledger.isFamilyLedger ? '#a855f7' : '#4a9eff'" />
+          </view>
           <view class="ledger-info">
             <view class="ledger-name-row">
               <text class="ledger-name">{{ ledger.name }}</text>
@@ -197,31 +201,56 @@ onShow(() => {
 </script>
 
 <style lang="scss" scoped>
-$primary: #D4A574;
-$primary-dark: #C8956C;
-$secondary: #9DB5A0;
-$accent: #E8A598;
-$cream: #FFF8F0;
-$beige: #F5EDE3;
-$text-primary: #5C4842;
-$text-secondary: #8B7355;
-$text-light: #B5A08A;
+// 固定颜色（收支色不随主题变化）
 $income-color: #7CB88F;
 $expense-color: #E8A598;
 
 .home-page {
+  min-height: 100vh;
+  background: var(--gradient-bg);
   padding: 24rpx;
   padding-bottom: 140rpx;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image:
+      linear-gradient(var(--grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 60rpx 60rpx;
+    pointer-events: none;
+    z-index: 0;
+  }
 }
 
 // 问候区
 .greeting-section {
   padding: 32rpx;
-  background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+  background: var(--bg-card);
+  backdrop-filter: blur(20rpx);
   border-radius: 24rpx;
   margin-bottom: 24rpx;
   position: relative;
   overflow: hidden;
+  border: 1rpx solid var(--border-color);
+  box-shadow: var(--shadow-card);
+  z-index: 1;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 40rpx;
+    right: 40rpx;
+    height: 2rpx;
+    background: var(--gradient-primary);
+  }
 
   &::after {
     content: '';
@@ -231,8 +260,10 @@ $expense-color: #E8A598;
     transform: translateY(-50%);
     width: 60rpx;
     height: 60rpx;
-    background: rgba(255, 255, 255, 0.1);
+    background: radial-gradient(circle, var(--accent-blue) 0%, transparent 70%);
     border-radius: 50%;
+    filter: blur(20rpx);
+    opacity: 0.4;
   }
 
   .greeting-content {
@@ -243,7 +274,7 @@ $expense-color: #E8A598;
     .avatar {
       width: 72rpx;
       height: 72rpx;
-      background: rgba(255, 255, 255, 0.25);
+      background: var(--gradient-primary);
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -251,18 +282,19 @@ $expense-color: #E8A598;
       font-size: 32rpx;
       color: #fff;
       margin-right: 20rpx;
-      border: 3rpx solid rgba(255, 255, 255, 0.4);
+      border: 3rpx solid rgba(74, 158, 255, 0.4);
+      box-shadow: var(--shadow-glow);
     }
 
     .greeting-text {
       .hello {
         font-size: 26rpx;
-        color: rgba(255, 255, 255, 0.85);
+        color: var(--text-secondary);
       }
 
       .username {
         font-size: 34rpx;
-        color: #fff;
+        color: var(--text-primary);
         font-weight: 600;
       }
     }
@@ -270,26 +302,39 @@ $expense-color: #E8A598;
 
   .date-text {
     font-size: 24rpx;
-    color: rgba(255, 255, 255, 0.75);
+    color: var(--text-tertiary);
     padding-left: 92rpx;
   }
 }
 
 // 概览卡片
 .overview-card {
-  background: linear-gradient(145deg, #FFFFFF 0%, #FFFCF9 100%);
+  background: var(--bg-card);
+  backdrop-filter: blur(20rpx);
   border-radius: 24rpx;
   padding: 28rpx;
   margin-bottom: 24rpx;
-  box-shadow: 0 8rpx 32rpx rgba(212, 165, 116, 0.12);
-  border: 1rpx solid rgba(212, 165, 116, 0.1);
+  box-shadow: var(--shadow-card);
+  border: 1rpx solid var(--border-color);
+  position: relative;
+  z-index: 1;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 40rpx;
+    right: 40rpx;
+    height: 2rpx;
+    background: var(--gradient-primary);
+  }
 
   .overview-header {
     margin-bottom: 20rpx;
 
     .overview-title {
       font-size: 28rpx;
-      color: $text-secondary;
+      color: var(--text-secondary);
       font-weight: 500;
     }
   }
@@ -305,7 +350,7 @@ $expense-color: #E8A598;
       .stat-label {
         display: block;
         font-size: 24rpx;
-        color: $text-light;
+        color: var(--text-tertiary);
         margin-bottom: 8rpx;
       }
 
@@ -317,13 +362,13 @@ $expense-color: #E8A598;
 
       &.income .stat-amount { color: $income-color; }
       &.expense .stat-amount { color: $expense-color; }
-      &.balance .stat-amount { color: $primary; }
+      &.balance .stat-amount { color: var(--accent-cyan); }
     }
 
     .stat-divider {
       width: 1rpx;
       height: 60rpx;
-      background: linear-gradient(180deg, transparent, rgba(212, 165, 116, 0.3), transparent);
+      background: linear-gradient(180deg, transparent, var(--border-color), transparent);
     }
   }
 }
@@ -331,13 +376,15 @@ $expense-color: #E8A598;
 // 快捷操作
 .quick-section {
   margin-bottom: 24rpx;
+  position: relative;
+  z-index: 1;
 
   .section-title {
     display: flex;
     align-items: center;
     font-size: 30rpx;
     font-weight: 600;
-    color: $text-primary;
+    color: var(--text-primary);
     margin-bottom: 20rpx;
 
     .icon {
@@ -355,10 +402,17 @@ $expense-color: #E8A598;
       flex-direction: column;
       align-items: center;
       padding: 24rpx 0;
-      background: linear-gradient(145deg, #FFFFFF 0%, #FFFCF9 100%);
+      background: var(--bg-card);
+      backdrop-filter: blur(20rpx);
       border-radius: 20rpx;
-      box-shadow: 0 6rpx 20rpx rgba(212, 165, 116, 0.1);
-      border: 1rpx solid rgba(212, 165, 116, 0.08);
+      border: 1rpx solid var(--border-color);
+      transition: all 0.3s;
+
+      &:active {
+        background: var(--bg-card-hover);
+        border-color: var(--accent-blue);
+        box-shadow: var(--shadow-glow);
+      }
 
       .quick-icon {
         width: 72rpx;
@@ -369,32 +423,27 @@ $expense-color: #E8A598;
         justify-content: center;
         margin-bottom: 12rpx;
 
-        .icon-text {
-          font-size: 28rpx;
-          font-weight: 600;
-        }
-
         &.income {
-          background: rgba(124, 184, 143, 0.15);
-          .icon-text { color: #7CB88F; }
+          background: var(--income-bg);
+          box-shadow: 0 0 15rpx rgba(124, 184, 143, 0.3);
         }
         &.expense {
-          background: rgba(232, 165, 152, 0.15);
-          .icon-text { color: #E8A598; }
+          background: var(--expense-bg);
+          box-shadow: 0 0 15rpx rgba(232, 165, 152, 0.3);
         }
         &.bankcard {
-          background: rgba(212, 165, 116, 0.15);
-          .icon-text { color: #D4A574; font-size: 24rpx; }
+          background: rgba(74, 158, 255, 0.2);
+          box-shadow: 0 0 15rpx rgba(74, 158, 255, 0.3);
         }
         &.family {
-          background: rgba(157, 181, 160, 0.15);
-          .icon-text { color: #9DB5A0; font-size: 24rpx; }
+          background: rgba(168, 85, 247, 0.2);
+          box-shadow: 0 0 15rpx rgba(168, 85, 247, 0.3);
         }
       }
 
       .quick-text {
         font-size: 24rpx;
-        color: $text-secondary;
+        color: var(--text-secondary);
       }
     }
   }
@@ -402,6 +451,9 @@ $expense-color: #E8A598;
 
 // 账本区域
 .ledger-section {
+  position: relative;
+  z-index: 1;
+
   .section-header {
     display: flex;
     justify-content: space-between;
@@ -413,7 +465,7 @@ $expense-color: #E8A598;
       align-items: center;
       font-size: 30rpx;
       font-weight: 600;
-      color: $text-primary;
+      color: var(--text-primary);
 
       .icon {
         margin-right: 10rpx;
@@ -422,34 +474,36 @@ $expense-color: #E8A598;
 
     .more-btn {
       font-size: 24rpx;
-      color: $primary;
+      color: var(--accent-cyan);
     }
   }
 
   .loading-state, .empty-state {
-    background: linear-gradient(145deg, #FFFFFF 0%, #FFFCF9 100%);
+    background: var(--bg-card);
+    backdrop-filter: blur(20rpx);
     border-radius: 24rpx;
     padding: 60rpx 40rpx;
     text-align: center;
-    box-shadow: 0 8rpx 32rpx rgba(212, 165, 116, 0.12);
+    border: 1rpx solid var(--border-color);
 
     .empty-icon {
-      display: block;
-      font-size: 64rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       margin-bottom: 16rpx;
     }
 
     .empty-text {
       display: block;
       font-size: 28rpx;
-      color: $text-secondary;
+      color: var(--text-secondary);
       margin-bottom: 8rpx;
     }
 
     .empty-hint {
       display: block;
       font-size: 24rpx;
-      color: $text-light;
+      color: var(--text-tertiary);
     }
   }
 
@@ -457,15 +511,19 @@ $expense-color: #E8A598;
     .ledger-item {
       display: flex;
       align-items: center;
-      background: linear-gradient(145deg, #FFFFFF 0%, #FFFCF9 100%);
+      background: var(--bg-card);
+      backdrop-filter: blur(20rpx);
       border-radius: 20rpx;
       padding: 24rpx;
       margin-bottom: 16rpx;
-      box-shadow: 0 6rpx 20rpx rgba(212, 165, 116, 0.1);
-      border: 1rpx solid rgba(212, 165, 116, 0.08);
+      border: 1rpx solid var(--border-color);
 
       .ledger-icon {
-        font-size: 40rpx;
+        width: 56rpx;
+        height: 56rpx;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         margin-right: 20rpx;
       }
 
@@ -480,7 +538,7 @@ $expense-color: #E8A598;
           .ledger-name {
             font-size: 28rpx;
             font-weight: 600;
-            color: $text-primary;
+            color: var(--text-primary);
             margin-right: 12rpx;
           }
 
@@ -490,13 +548,13 @@ $expense-color: #E8A598;
             border-radius: 12rpx;
 
             &.family {
-              background: rgba(212, 165, 116, 0.15);
-              color: $primary-dark;
+              background: rgba(168, 85, 247, 0.2);
+              color: var(--accent-purple);
             }
 
             &.personal {
-              background: rgba(157, 181, 160, 0.15);
-              color: #6B9B72;
+              background: rgba(74, 158, 255, 0.2);
+              color: var(--accent-blue);
             }
           }
         }
@@ -520,7 +578,7 @@ $expense-color: #E8A598;
         .balance-label {
           display: block;
           font-size: 22rpx;
-          color: $text-light;
+          color: var(--text-tertiary);
           margin-bottom: 4rpx;
         }
 
@@ -541,6 +599,8 @@ $expense-color: #E8A598;
   text-align: center;
   padding: 32rpx 0;
   font-size: 24rpx;
-  color: $text-light;
+  color: var(--text-tertiary);
+  position: relative;
+  z-index: 1;
 }
 </style>

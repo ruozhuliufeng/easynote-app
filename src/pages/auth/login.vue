@@ -1,30 +1,32 @@
 <template>
   <view class="login-page">
-    <!-- 装饰元素 -->
-    <view class="decoration">
-      <text class="deco-item deco-1">叶</text>
-      <text class="deco-item deco-2">茶</text>
-      <text class="deco-item deco-3">书</text>
-      <text class="deco-item deco-4">草</text>
+    <!-- 科技风格背景 -->
+    <view class="tech-bg">
+      <view class="grid-lines"></view>
+      <view class="glow-circle circle-1"></view>
+      <view class="glow-circle circle-2"></view>
+      <view class="glow-circle circle-3"></view>
+      <view class="float-dot dot-1"></view>
+      <view class="float-dot dot-2"></view>
+      <view class="float-dot dot-3"></view>
+      <view class="float-dot dot-4"></view>
+      <view class="float-dot dot-5"></view>
     </view>
 
     <!-- 头部区域 -->
     <view class="header">
-      <view class="logo">记</view>
       <text class="title">简记</text>
-      <text class="subtitle">记录生活的点滴温暖</text>
     </view>
 
     <!-- 登录表单 -->
     <view class="form-card">
       <view class="form-header">
         <text class="form-title">欢迎回来</text>
-        <text class="form-desc">登录您的账号，继续记录美好</text>
       </view>
 
       <view class="form-body">
         <view class="input-group">
-          <view class="input-icon">用</view>
+          <uni-icons class="input-icon" type="person" size="20" color="rgba(255, 255, 255, 0.5)"></uni-icons>
           <input
             class="input"
             type="text"
@@ -35,7 +37,7 @@
         </view>
 
         <view class="input-group">
-          <view class="input-icon">密</view>
+          <uni-icons class="input-icon" type="locked" size="20" color="rgba(255, 255, 255, 0.5)"></uni-icons>
           <input
             class="input"
             type="password"
@@ -56,15 +58,15 @@
       </view>
     </view>
 
-    <!-- 底部装饰 -->
-    <view class="bottom-deco">
-      <text class="quote">"生活需要仪式感，记账亦然"</text>
+    <!-- 底部语录（点击切换） -->
+    <view class="bottom-deco" @click="switchQuote">
+      <text class="quote">"{{ currentQuote }}"</text>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { useUserStore } from '@/store/user'
 
 const userStore = useUserStore()
@@ -74,6 +76,29 @@ const form = reactive({
   username: '',
   password: ''
 })
+
+// 语录列表
+const quotes = [
+  '生活需要仪式感，记账亦然',
+  '每一笔记录，都是对生活的尊重',
+  '理财从记账开始，幸福从细节积累',
+  '数字背后，是生活的轨迹',
+  '简单记录，清晰生活',
+  '今日的记录，明日的从容',
+  '让每一分钱都有它的故事',
+  '记账不是约束，而是自由的开始'
+]
+
+const quoteIndex = ref(Math.floor(Math.random() * quotes.length))
+const currentQuote = computed(() => quotes[quoteIndex.value])
+
+const switchQuote = () => {
+  let newIndex = Math.floor(Math.random() * quotes.length)
+  while (newIndex === quoteIndex.value && quotes.length > 1) {
+    newIndex = Math.floor(Math.random() * quotes.length)
+  }
+  quoteIndex.value = newIndex
+}
 
 const handleLogin = async () => {
   if (!form.username) {
@@ -113,9 +138,15 @@ $text-primary: #5C4842;
 $text-secondary: #8B7355;
 $text-light: #B5A08A;
 
+// 科技感配色
+$tech-dark: #0a0a1a;
+$tech-blue: #4a9eff;
+$tech-purple: #a855f7;
+$tech-cyan: #22d3ee;
+
 .login-page {
   min-height: 100vh;
-  background: linear-gradient(160deg, #FFF8F0 0%, #F5EDE3 50%, #EDE4D8 100%);
+  background: linear-gradient(135deg, $tech-dark 0%, #1a1a2e 50%, #16213e 100%);
   padding: 0 48rpx;
   display: flex;
   flex-direction: column;
@@ -123,8 +154,8 @@ $text-light: #B5A08A;
   overflow: hidden;
 }
 
-// 装饰元素
-.decoration {
+// 科技风格背景
+.tech-bg {
   position: absolute;
   top: 0;
   left: 0;
@@ -132,80 +163,103 @@ $text-light: #B5A08A;
   bottom: 0;
   pointer-events: none;
   z-index: 0;
+  overflow: hidden;
 
-  .deco-item {
+  // 网格线
+  .grid-lines {
     position: absolute;
-    opacity: 0.15;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image:
+      linear-gradient(rgba(74, 158, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(74, 158, 255, 0.03) 1px, transparent 1px);
+    background-size: 60rpx 60rpx;
   }
 
-  .deco-1 {
-    top: 80rpx;
-    left: 40rpx;
-    font-size: 60rpx;
-    transform: rotate(-15deg);
+  // 发光圆圈
+  .glow-circle {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60rpx);
+    opacity: 0.4;
+
+    &.circle-1 {
+      width: 400rpx;
+      height: 400rpx;
+      background: radial-gradient(circle, $tech-blue 0%, transparent 70%);
+      top: -100rpx;
+      right: -100rpx;
+    }
+
+    &.circle-2 {
+      width: 300rpx;
+      height: 300rpx;
+      background: radial-gradient(circle, $tech-purple 0%, transparent 70%);
+      bottom: 200rpx;
+      left: -100rpx;
+    }
+
+    &.circle-3 {
+      width: 200rpx;
+      height: 200rpx;
+      background: radial-gradient(circle, $tech-cyan 0%, transparent 70%);
+      top: 40%;
+      right: 20rpx;
+      opacity: 0.3;
+    }
   }
 
-  .deco-2 {
-    top: 120rpx;
-    right: 60rpx;
-    font-size: 50rpx;
-    transform: rotate(10deg);
-  }
+  // 浮动小点
+  .float-dot {
+    position: absolute;
+    width: 8rpx;
+    height: 8rpx;
+    background: $tech-blue;
+    border-radius: 50%;
+    opacity: 0.6;
+    box-shadow: 0 0 10rpx $tech-blue;
 
-  .deco-3 {
-    bottom: 200rpx;
-    left: 60rpx;
-    font-size: 50rpx;
-    transform: rotate(-10deg);
-  }
-
-  .deco-4 {
-    bottom: 160rpx;
-    right: 40rpx;
-    font-size: 60rpx;
-    transform: rotate(15deg);
+    &.dot-1 { top: 15%; left: 20%; }
+    &.dot-2 { top: 25%; right: 15%; background: $tech-purple; box-shadow: 0 0 10rpx $tech-purple; }
+    &.dot-3 { top: 50%; left: 10%; background: $tech-cyan; box-shadow: 0 0 10rpx $tech-cyan; }
+    &.dot-4 { bottom: 30%; right: 25%; }
+    &.dot-5 { bottom: 15%; left: 30%; background: $tech-purple; box-shadow: 0 0 10rpx $tech-purple; }
   }
 }
 
 // 头部区域
 .header {
-  padding-top: 120rpx;
+  padding-top: 160rpx;
   text-align: center;
   position: relative;
   z-index: 1;
 
-  .logo {
-    font-size: 80rpx;
-    margin-bottom: 16rpx;
-  }
-
   .title {
     display: block;
-    font-size: 56rpx;
+    font-size: 72rpx;
     font-weight: 700;
-    color: $text-primary;
-    letter-spacing: 8rpx;
-    margin-bottom: 12rpx;
-  }
-
-  .subtitle {
-    display: block;
-    font-size: 26rpx;
-    color: $text-light;
-    letter-spacing: 2rpx;
+    background: linear-gradient(135deg, #fff 0%, $tech-cyan 50%, $tech-blue 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 16rpx;
+    text-shadow: 0 0 40rpx rgba(74, 158, 255, 0.3);
   }
 }
 
 // 登录表单卡片
 .form-card {
-  margin-top: 60rpx;
-  background: linear-gradient(145deg, #FFFFFF 0%, #FFFCF9 100%);
+  margin-top: 80rpx;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(20rpx);
   border-radius: 32rpx;
   padding: 48rpx 40rpx;
-  box-shadow: 0 16rpx 48rpx rgba(212, 165, 116, 0.15);
-  border: 1rpx solid rgba(212, 165, 116, 0.1);
+  border: 1rpx solid rgba(255, 255, 255, 0.1);
   position: relative;
   z-index: 1;
+  box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.3);
 
   &::before {
     content: '';
@@ -213,9 +267,8 @@ $text-light: #B5A08A;
     top: 0;
     left: 40rpx;
     right: 40rpx;
-    height: 4rpx;
-    background: linear-gradient(90deg, $secondary, $primary, #E8A598);
-    border-radius: 4rpx;
+    height: 2rpx;
+    background: linear-gradient(90deg, transparent, $tech-cyan, $tech-blue, $tech-purple, transparent);
   }
 
   .form-header {
@@ -226,14 +279,14 @@ $text-light: #B5A08A;
       display: block;
       font-size: 36rpx;
       font-weight: 600;
-      color: $text-primary;
+      color: #fff;
       margin-bottom: 8rpx;
     }
 
     .form-desc {
       display: block;
       font-size: 24rpx;
-      color: $text-light;
+      color: rgba(255, 255, 255, 0.5);
     }
   }
 
@@ -241,56 +294,70 @@ $text-light: #B5A08A;
     .input-group {
       display: flex;
       align-items: center;
-      background: $beige;
+      background: rgba(255, 255, 255, 0.08);
       border-radius: 20rpx;
       padding: 8rpx 24rpx;
       margin-bottom: 24rpx;
-      border: 2rpx solid transparent;
+      border: 1rpx solid rgba(255, 255, 255, 0.1);
       transition: all 0.3s;
 
       &:focus-within {
-        border-color: $primary;
-        background: #fff;
+        border-color: $tech-blue;
+        background: rgba(74, 158, 255, 0.1);
+        box-shadow: 0 0 20rpx rgba(74, 158, 255, 0.2);
       }
 
       .input-icon {
-        font-size: 32rpx;
         margin-right: 16rpx;
-        opacity: 0.7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
 
       .input {
         flex: 1;
         height: 80rpx;
         font-size: 28rpx;
-        color: $text-primary;
+        color: #fff;
         background: transparent;
       }
 
       .placeholder {
-        color: $text-light;
+        color: rgba(255, 255, 255, 0.3);
       }
     }
 
     .login-btn {
       width: 100%;
       height: 96rpx;
-      background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+      background: linear-gradient(135deg, $tech-blue 0%, $tech-purple 100%);
       border: none;
       border-radius: 20rpx;
-      color: #FFFDF9;
+      color: #fff;
       font-size: 32rpx;
       font-weight: 600;
       letter-spacing: 4rpx;
       margin-top: 16rpx;
-      box-shadow: 0 12rpx 32rpx rgba(212, 165, 116, 0.35);
+      box-shadow: 0 12rpx 32rpx rgba(74, 158, 255, 0.3);
       display: flex;
       align-items: center;
       justify-content: center;
+      position: relative;
+      overflow: hidden;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      }
 
       &:active {
         transform: scale(0.98);
-        box-shadow: 0 8rpx 20rpx rgba(212, 165, 116, 0.25);
+        box-shadow: 0 8rpx 20rpx rgba(74, 158, 255, 0.25);
       }
     }
   }
@@ -299,37 +366,43 @@ $text-light: #B5A08A;
     text-align: center;
     margin-top: 36rpx;
     padding-top: 28rpx;
-    border-top: 1rpx dashed rgba(212, 165, 116, 0.3);
+    border-top: 1rpx solid rgba(255, 255, 255, 0.1);
 
     .footer-text {
       font-size: 26rpx;
-      color: $text-light;
+      color: rgba(255, 255, 255, 0.4);
     }
 
     .link {
       font-size: 26rpx;
-      color: $primary;
+      color: $tech-cyan;
       font-weight: 500;
       margin-left: 8rpx;
     }
   }
 }
 
-// 底部装饰
+// 底部语录
 .bottom-deco {
   flex: 1;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
   padding-bottom: 60rpx;
   position: relative;
   z-index: 1;
 
   .quote {
     font-size: 24rpx;
-    color: $text-light;
+    color: rgba(255, 255, 255, 0.5);
     font-style: italic;
     letter-spacing: 1rpx;
+    transition: all 0.3s;
+  }
+
+  &:active .quote {
+    color: $tech-cyan;
   }
 }
 </style>

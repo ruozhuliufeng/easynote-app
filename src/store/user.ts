@@ -52,7 +52,7 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
-  const register = async (data: { username: string; password: string; phone?: string; nickname?: string }) => {
+  const register = async (data: { username: string; password: string; confirmPassword: string; phone?: string; nickname?: string }) => {
     try {
       const res = await post<{ code: number; data: { token: string }; message: string }>('/auth/register', data)
       if (res.code === 200) {

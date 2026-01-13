@@ -11,7 +11,7 @@ const getBaseUrl = (): string => {
     // 真机: 你电脑的局域网IP，如 192.168.1.100:8080
     return 'http://10.0.2.2:8080/api'
   }
-  return 'https://easynote.aixuxi.cn/api'
+  return 'http://easynote.aixuxi.cn/api'
   // #endif
 
   // #ifdef H5
@@ -19,16 +19,16 @@ const getBaseUrl = (): string => {
   if (import.meta.env.DEV) {
     return '/api'
   }
-  return 'https://easynote.aixuxi.cn/api'
+  return 'http://easynote.aixuxi.cn/api'
   // #endif
 
   // #ifdef MP-WEIXIN || MP-ALIPAY
   // 小程序使用完整地址
-  return 'https://easynote.aixuxi.cn/api'
+  return 'http://easynote.aixuxi.cn/api'
   // #endif
 
   // 默认地址
-  return 'https://easynote.aixuxi.cn/api'
+  return 'http://easynote.aixuxi.cn/api'
 }
 
 const BASE_URL = getBaseUrl()
@@ -65,8 +65,10 @@ const request = <T = any>(options: UniApp.RequestOptions): Promise<T> => {
             }, 1500)
             reject(data)
           } else {
+            // 如果success为false，使用msg作为错误信息
+            const errorMsg = data.success === false ? (data.msg || data.message || '请求失败') : (data.message || data.msg || '请求失败')
             uni.showToast({
-              title: data.message || data.msg || '请求失败',
+              title: errorMsg,
               icon: 'none'
             })
             reject(data)

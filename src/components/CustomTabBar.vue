@@ -7,7 +7,9 @@
       :class="{ active: currentIndex === index }"
       @click="switchTab(item, index)"
     >
-      <view class="tab-icon">{{ item.icon }}</view>
+      <view class="tab-icon">
+        <uni-icons :type="item.icon" size="24" :color="currentIndex === index ? '#22d3ee' : 'var(--text-tertiary)'" />
+      </view>
       <text class="tab-text">{{ item.text }}</text>
     </view>
   </view>
@@ -26,22 +28,22 @@ const tabs = [
   {
     pagePath: '/pages/home/index',
     text: '首页',
-    icon: '首'
+    icon: 'home-filled'
   },
   {
     pagePath: '/pages/ledger/index',
     text: '账本',
-    icon: '本'
+    icon: 'wallet-filled'
   },
   {
     pagePath: '/pages/family/index',
     text: '家庭',
-    icon: '家'
+    icon: 'staff-filled'
   },
   {
     pagePath: '/pages/setting/index',
     text: '我的',
-    icon: '我'
+    icon: 'person-filled'
   }
 ]
 
@@ -66,24 +68,32 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
-$primary: #D4A574;
-$text-secondary: #8B7355;
-$text-light: #B5A08A;
-
 .custom-tabbar {
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
   height: 110rpx;
-  background: linear-gradient(180deg, #FFFFFF 0%, #FFFCF9 100%);
+  background: var(--bg-secondary);
+  backdrop-filter: blur(20rpx);
   display: flex;
   align-items: center;
   justify-content: space-around;
-  box-shadow: 0 -4rpx 20rpx rgba(212, 165, 116, 0.1);
-  border-top: 1rpx solid rgba(212, 165, 116, 0.1);
+  box-shadow: var(--shadow-card);
+  border-top: 1rpx solid var(--border-color);
   padding-bottom: env(safe-area-inset-bottom);
   z-index: 999;
+
+  // 顶部渐变线条装饰
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 60rpx;
+    right: 60rpx;
+    height: 1rpx;
+    background: var(--gradient-primary);
+  }
 }
 
 .tab-item {
@@ -93,38 +103,44 @@ $text-light: #B5A08A;
   align-items: center;
   justify-content: center;
   padding: 10rpx 0;
-  transition: all 0.2s;
+  transition: all 0.3s;
 
   .tab-icon {
-    width: 48rpx;
-    height: 48rpx;
-    border-radius: 12rpx;
-    font-size: 24rpx;
-    font-weight: 600;
+    width: 52rpx;
+    height: 52rpx;
+    border-radius: 14rpx;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 4rpx;
-    transition: all 0.2s;
-    background: rgba(181, 160, 138, 0.1);
-    color: $text-light;
+    margin-bottom: 6rpx;
+    transition: all 0.3s;
+    background: var(--bg-card);
+    border: 1rpx solid var(--border-color);
   }
 
   .tab-text {
     font-size: 22rpx;
-    color: $text-light;
+    color: var(--text-tertiary);
+    transition: all 0.3s;
   }
 
   &.active {
     .tab-icon {
       transform: scale(1.1);
-      background: rgba(212, 165, 116, 0.2);
-      color: $primary;
+      background: rgba(74, 158, 255, 0.15);
+      border-color: var(--accent-blue);
+      box-shadow: var(--shadow-glow);
     }
 
     .tab-text {
-      color: $primary;
+      color: var(--accent-cyan);
       font-weight: 500;
+    }
+  }
+
+  &:active:not(.active) {
+    .tab-icon {
+      background: var(--bg-card-hover);
     }
   }
 }

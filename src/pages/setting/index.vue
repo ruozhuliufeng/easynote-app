@@ -10,19 +10,21 @@
           <text class="username">{{ userStore.userInfo?.nickname || userStore.userInfo?.username || '未登录' }}</text>
           <text class="user-id">ID: {{ userStore.userInfo?.id || '-' }}</text>
         </view>
-        <view class="edit-icon" @click="openProfileDialog">编</view>
+        <view class="edit-icon" @click="openProfileDialog">
+          <uni-icons type="compose" size="22" color="rgba(255,255,255,0.8)" />
+        </view>
       </view>
       <view class="user-stats">
         <view class="stat-item" @click="uni.switchTab({ url: '/pages/ledger/index' })">
-          <text class="stat-icon">本</text>
+          <uni-icons type="list" size="20" color="rgba(255,255,255,0.9)" />
           <text class="stat-label">账本</text>
         </view>
         <view class="stat-item" @click="goToPage('/pages/income/index')">
-          <text class="stat-icon">+</text>
+          <uni-icons type="plus-filled" size="20" color="rgba(255,255,255,0.9)" />
           <text class="stat-label">收入</text>
         </view>
         <view class="stat-item" @click="goToPage('/pages/expense/index')">
-          <text class="stat-icon">-</text>
+          <uni-icons type="minus-filled" size="20" color="rgba(255,255,255,0.9)" />
           <text class="stat-label">支出</text>
         </view>
       </view>
@@ -35,17 +37,23 @@
       </view>
       <view class="menu-card">
         <view class="menu-item" @click="goToPage('/pages/income/index')">
-          <view class="menu-icon income">+</view>
+          <view class="menu-icon income">
+            <uni-icons type="plus-filled" size="22" color="#7CB88F" />
+          </view>
           <text class="menu-text">收入记录</text>
           <text class="menu-arrow">›</text>
         </view>
         <view class="menu-item" @click="goToPage('/pages/expense/index')">
-          <view class="menu-icon expense">-</view>
+          <view class="menu-icon expense">
+            <uni-icons type="minus-filled" size="22" color="#E8A598" />
+          </view>
           <text class="menu-text">支出记录</text>
           <text class="menu-arrow">›</text>
         </view>
         <view class="menu-item" @click="goToPage('/pages/bankcard/index')">
-          <view class="menu-icon bankcard">卡</view>
+          <view class="menu-icon bankcard">
+            <uni-icons type="wallet-filled" size="22" color="#4a9eff" />
+          </view>
           <text class="menu-text">银行卡管理</text>
           <text class="menu-arrow">›</text>
         </view>
@@ -58,19 +66,40 @@
         <text>账户设置</text>
       </view>
       <view class="menu-card">
-        <view class="menu-item" @click="showProfileDialog = true">
-          <view class="menu-icon profile">人</view>
+        <view class="menu-item" @click="openProfileDialog">
+          <view class="menu-icon profile">
+            <uni-icons type="person-filled" size="22" color="#a855f7" />
+          </view>
           <text class="menu-text">个人信息</text>
           <text class="menu-arrow">›</text>
         </view>
         <view class="menu-item" @click="showPasswordDialog = true">
-          <view class="menu-icon security">锁</view>
+          <view class="menu-icon security">
+            <uni-icons type="locked-filled" size="22" color="#22d3ee" />
+          </view>
           <text class="menu-text">修改密码</text>
           <text class="menu-arrow">›</text>
         </view>
-        <view class="menu-item" @click="goToPage('/pages/setting/paymentMonitor')">
-          <view class="menu-icon monitor">听</view>
-          <text class="menu-text">付款监听</text>
+        <view class="menu-item has-subtitle" @click="goToPage('/pages/setting/paymentMonitor')">
+          <view class="menu-icon monitor">
+            <uni-icons type="notification-filled" size="22" color="#4a9eff" />
+          </view>
+          <view class="menu-content">
+            <view class="menu-row">
+              <text class="menu-text">付款监听</text>
+              <text class="monitor-status" :class="{ enabled: paymentMonitorEnabled }">{{ paymentMonitorStatus }}</text>
+            </view>
+            <text class="menu-subtitle" v-if="!paymentMonitorEnabled && paymentMonitorSupported">点击开启，支付后自动记账</text>
+            <text class="menu-subtitle" v-else-if="paymentMonitorEnabled">支付宝/微信/云闪付付款后自动弹出记账</text>
+          </view>
+          <text class="menu-arrow">›</text>
+        </view>
+        <view class="menu-item" @click="themeStore.toggleTheme()">
+          <view class="menu-icon theme">
+            <uni-icons :type="themeStore.isDark ? 'star-filled' : 'circle-filled'" size="22" color="#22d3ee" />
+          </view>
+          <text class="menu-text">主题切换</text>
+          <text class="theme-status">{{ themeStore.isDark ? '深色模式' : '浅色模式' }}</text>
           <text class="menu-arrow">›</text>
         </view>
       </view>
@@ -78,7 +107,9 @@
 
     <!-- 关于应用 -->
     <view class="about-card">
-      <view class="about-icon">记</view>
+      <view class="about-icon">
+        <uni-icons type="compose" size="40" color="var(--text-tertiary)" />
+      </view>
       <view class="about-info">
         <text class="about-title">简记 EasyNote</text>
         <text class="about-version">版本 1.0.0</text>
@@ -98,22 +129,35 @@
 
     <!-- 个人信息弹窗 -->
     <view v-if="showProfileDialog" class="dialog-mask" @click="showProfileDialog = false">
-      <view class="dialog" @click.stop>
+      <view class="dialog" :key="dialogKey" @click.stop>
         <view class="dialog-header">
           <text>个人信息</text>
         </view>
-        <view class="dialog-body">
+        <view class="dialog-body" @click.stop>
           <view class="form-item">
             <text class="label">用户名</text>
             <input class="input disabled" :value="userStore.userInfo?.username" disabled />
           </view>
           <view class="form-item">
             <text class="label">昵称</text>
-            <input class="input" v-model="profileForm.nickname" placeholder="设置一个昵称~" />
+            <input
+              class="input"
+              v-model="profileNickname"
+              placeholder="设置一个昵称~"
+              :adjust-position="true"
+              @click.stop
+            />
           </view>
           <view class="form-item">
             <text class="label">手机号</text>
-            <input class="input" type="number" v-model="profileForm.phone" placeholder="绑定手机号" />
+            <input
+              class="input"
+              type="number"
+              v-model="profilePhone"
+              placeholder="绑定手机号"
+              :adjust-position="true"
+              @click.stop
+            />
           </view>
         </view>
         <view class="dialog-footer">
@@ -125,22 +169,43 @@
 
     <!-- 修改密码弹窗 -->
     <view v-if="showPasswordDialog" class="dialog-mask" @click="showPasswordDialog = false">
-      <view class="dialog" @click.stop>
+      <view class="dialog" :key="'pwd'+dialogKey" @click.stop>
         <view class="dialog-header">
           <text>修改密码</text>
         </view>
-        <view class="dialog-body">
+        <view class="dialog-body" @click.stop>
           <view class="form-item">
             <text class="label">当前密码</text>
-            <input class="input" type="password" v-model="passwordForm.oldPassword" placeholder="请输入当前密码" />
+            <input
+              class="input"
+              type="password"
+              v-model="passwordForm.oldPassword"
+              placeholder="请输入当前密码"
+              :adjust-position="true"
+              @click.stop
+            />
           </view>
           <view class="form-item">
             <text class="label">新密码</text>
-            <input class="input" type="password" v-model="passwordForm.newPassword" placeholder="请输入新密码（至少6位）" />
+            <input
+              class="input"
+              type="password"
+              v-model="passwordForm.newPassword"
+              placeholder="请输入新密码（至少6位）"
+              :adjust-position="true"
+              @click.stop
+            />
           </view>
           <view class="form-item">
             <text class="label">确认新密码</text>
-            <input class="input" type="password" v-model="passwordForm.confirmPassword" placeholder="请再次输入新密码" />
+            <input
+              class="input"
+              type="password"
+              v-model="passwordForm.confirmPassword"
+              placeholder="请再次输入新密码"
+              :adjust-position="true"
+              @click.stop
+            />
           </view>
         </view>
         <view class="dialog-footer">
@@ -156,20 +221,53 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useUserStore } from '@/store/user'
+import { useThemeStore } from '@/store/theme'
 import { put } from '@/utils/request'
 import CustomTabBar from '@/components/CustomTabBar.vue'
+import {
+  isSupported as isPaymentMonitorSupported,
+  isAccessibilityEnabled,
+  canDrawOverlays
+} from '@/utils/paymentMonitor'
 
 const userStore = useUserStore()
+const themeStore = useThemeStore()
 const showProfileDialog = ref(false)
 const showPasswordDialog = ref(false)
+const dialogKey = ref(0)
 
-const profileForm = reactive({
-  nickname: '',
-  phone: ''
+// 付款监听状态
+const paymentMonitorSupported = ref(false)
+const paymentMonitorEnabled = ref(false)
+
+const checkPaymentMonitorStatus = () => {
+  paymentMonitorSupported.value = isPaymentMonitorSupported()
+  if (paymentMonitorSupported.value) {
+    paymentMonitorEnabled.value = isAccessibilityEnabled() && canDrawOverlays()
+  }
+}
+
+const paymentMonitorStatus = computed(() => {
+  // #ifdef APP-PLUS
+  const systemInfo = uni.getSystemInfoSync()
+  if (systemInfo.platform !== 'android') {
+    return '仅支持Android'
+  }
+  if (!paymentMonitorSupported.value) {
+    return '插件未加载'
+  }
+  return paymentMonitorEnabled.value ? '已开启' : '未开启'
+  // #endif
+  // #ifndef APP-PLUS
+  return '仅支持App'
+  // #endif
 })
+
+const profileNickname = ref('')
+const profilePhone = ref('')
 
 const passwordForm = reactive({
   oldPassword: '',
@@ -181,15 +279,28 @@ const goToPage = (url: string) => {
   uni.navigateTo({ url })
 }
 
-const openProfileDialog = () => {
-  profileForm.nickname = userStore.userInfo?.nickname || ''
-  profileForm.phone = userStore.userInfo?.phone || ''
+const openProfileDialog = async () => {
+  uni.showLoading({ title: '加载中...' })
+  try {
+    // 强制刷新用户信息
+    await userStore.getUserInfo()
+    // 设置表单值
+    profileNickname.value = userStore.userInfo?.nickname || ''
+    profilePhone.value = userStore.userInfo?.phone || ''
+  } finally {
+    uni.hideLoading()
+  }
+  // 强制重新渲染弹窗
+  dialogKey.value++
   showProfileDialog.value = true
 }
 
 const handleUpdateProfile = async () => {
   try {
-    const res = await put<{ code: number }>('/user/info', profileForm)
+    const res = await put<{ code: number }>('/user/info', {
+      nickname: profileNickname.value,
+      phone: profilePhone.value
+    })
     if (res.code === 200) {
       uni.showToast({ title: '更新成功', icon: 'success' })
       showProfileDialog.value = false
@@ -249,47 +360,58 @@ const handleLogout = () => {
 
 onMounted(() => {
   userStore.getUserInfo()
+  checkPaymentMonitorStatus()
 })
 
 onShow(() => {
   userStore.getUserInfo()
+  checkPaymentMonitorStatus()
 })
 </script>
 
 <style lang="scss" scoped>
-$primary: #D4A574;
-$primary-dark: #C8956C;
-$secondary: #9DB5A0;
-$cream: #FFF8F0;
-$beige: #F5EDE3;
-$text-primary: #5C4842;
-$text-secondary: #8B7355;
-$text-light: #B5A08A;
+// 固定颜色（不随主题变化）
 $income-color: #7CB88F;
 $expense-color: #E8A598;
 
 .setting-page {
+  min-height: 100vh;
+  background: var(--gradient-bg);
   padding: 24rpx;
   padding-bottom: 140rpx;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      linear-gradient(var(--grid-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 60rpx 60rpx;
+    pointer-events: none;
+    z-index: 0;
+  }
 }
 
 // 用户卡片
 .user-card {
-  background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
+  background: var(--gradient-primary);
   border-radius: 24rpx;
   padding: 32rpx;
   margin-bottom: 24rpx;
   position: relative;
   overflow: hidden;
+  z-index: 1;
 
   &::after {
     content: '';
     position: absolute;
-    right: 30rpx;
-    top: 30rpx;
-    width: 40rpx;
-    height: 40rpx;
-    background: rgba(255, 255, 255, 0.15);
+    right: -50rpx;
+    top: -50rpx;
+    width: 200rpx;
+    height: 200rpx;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
     border-radius: 50%;
   }
 
@@ -302,14 +424,15 @@ $expense-color: #E8A598;
       width: 100rpx;
       height: 100rpx;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.25);
-      border: 4rpx solid rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.2);
+      border: 2rpx solid rgba(255, 255, 255, 0.3);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 44rpx;
       color: #fff;
       margin-right: 24rpx;
+      box-shadow: 0 0 20rpx rgba(255, 255, 255, 0.2);
     }
 
     .user-info {
@@ -332,6 +455,7 @@ $expense-color: #E8A598;
     .edit-icon {
       font-size: 32rpx;
       padding: 12rpx;
+      color: rgba(255, 255, 255, 0.8);
     }
   }
 
@@ -348,6 +472,7 @@ $expense-color: #E8A598;
 
       .stat-icon {
         font-size: 28rpx;
+        color: rgba(255, 255, 255, 0.9);
       }
 
       .stat-label {
@@ -361,13 +486,15 @@ $expense-color: #E8A598;
 // 菜单区域
 .menu-section {
   margin-bottom: 24rpx;
+  position: relative;
+  z-index: 1;
 
   .section-title {
     display: flex;
     align-items: center;
     font-size: 28rpx;
     font-weight: 600;
-    color: $text-primary;
+    color: var(--text-primary);
     margin-bottom: 16rpx;
     padding-left: 8rpx;
 
@@ -378,20 +505,25 @@ $expense-color: #E8A598;
 }
 
 .menu-card {
-  background: linear-gradient(145deg, #FFFFFF 0%, #FFFCF9 100%);
+  background: var(--bg-card);
+  backdrop-filter: blur(20rpx);
   border-radius: 20rpx;
   overflow: hidden;
-  box-shadow: 0 6rpx 24rpx rgba(212, 165, 116, 0.1);
-  border: 1rpx solid rgba(212, 165, 116, 0.08);
+  border: 1rpx solid var(--border-color);
 
   .menu-item {
     display: flex;
     align-items: center;
     padding: 28rpx 24rpx;
-    border-bottom: 1rpx solid rgba(212, 165, 116, 0.1);
+    border-bottom: 1rpx solid var(--border-color-light);
+    transition: all 0.3s;
 
     &:last-child {
       border-bottom: none;
+    }
+
+    &:active {
+      background: var(--bg-card-hover);
     }
 
     .menu-icon {
@@ -406,64 +538,138 @@ $expense-color: #E8A598;
       margin-right: 20rpx;
 
       &.income {
-        background: rgba(124, 184, 143, 0.15);
-        color: #7CB88F;
+        background: var(--income-bg);
+        color: $income-color;
+        box-shadow: 0 0 10rpx rgba(124, 184, 143, 0.3);
       }
 
       &.expense {
-        background: rgba(232, 165, 152, 0.15);
-        color: #E8A598;
+        background: var(--expense-bg);
+        color: $expense-color;
+        box-shadow: 0 0 10rpx rgba(232, 165, 152, 0.3);
       }
 
       &.bankcard {
-        background: rgba(212, 165, 116, 0.15);
-        color: #D4A574;
+        background: rgba(74, 158, 255, 0.2);
+        color: var(--accent-blue);
+        box-shadow: 0 0 10rpx rgba(74, 158, 255, 0.3);
       }
 
       &.profile {
-        background: rgba(157, 181, 160, 0.15);
-        color: #9DB5A0;
+        background: rgba(168, 85, 247, 0.2);
+        color: var(--accent-purple);
+        box-shadow: 0 0 10rpx rgba(168, 85, 247, 0.3);
       }
 
       &.security {
-        background: rgba(181, 160, 138, 0.15);
-        color: #B5A08A;
+        background: rgba(34, 211, 238, 0.2);
+        color: var(--accent-cyan);
+        box-shadow: 0 0 10rpx rgba(34, 211, 238, 0.3);
       }
 
       &.monitor {
-        background: rgba(212, 165, 116, 0.15);
-        color: #D4A574;
+        background: rgba(74, 158, 255, 0.2);
+        color: var(--accent-blue);
+        box-shadow: 0 0 10rpx rgba(74, 158, 255, 0.3);
+      }
+
+      &.theme {
+        background: rgba(34, 211, 238, 0.2);
+        color: var(--accent-cyan);
+        box-shadow: 0 0 10rpx rgba(34, 211, 238, 0.3);
       }
     }
 
     .menu-text {
       flex: 1;
       font-size: 28rpx;
-      color: $text-primary;
+      color: var(--text-primary);
+    }
+
+    .menu-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+
+      .menu-row {
+        display: flex;
+        align-items: center;
+
+        .menu-text {
+          flex: none;
+          margin-right: 12rpx;
+        }
+      }
+
+      .menu-subtitle {
+        font-size: 22rpx;
+        color: var(--text-tertiary);
+        margin-top: 4rpx;
+      }
+    }
+
+    &.has-subtitle {
+      align-items: flex-start;
+
+      .menu-icon {
+        margin-top: 4rpx;
+      }
+
+      .menu-arrow {
+        margin-top: 8rpx;
+      }
+    }
+
+    .theme-status {
+      font-size: 24rpx;
+      color: var(--text-tertiary);
+      margin-right: 12rpx;
+    }
+
+    .monitor-status {
+      font-size: 24rpx;
+      color: #E8A598;
+      margin-right: 12rpx;
+
+      &.enabled {
+        color: #7CB88F;
+      }
     }
 
     .menu-arrow {
       font-size: 32rpx;
-      color: $text-light;
+      color: var(--text-tertiary);
     }
   }
 }
 
 // 关于卡片
 .about-card {
-  background: linear-gradient(145deg, #FFFFFF 0%, #FFFCF9 100%);
+  background: var(--bg-card);
+  backdrop-filter: blur(20rpx);
   border-radius: 24rpx;
   padding: 36rpx;
   margin-bottom: 24rpx;
   text-align: center;
-  box-shadow: 0 8rpx 32rpx rgba(212, 165, 116, 0.12);
-  border: 1rpx solid rgba(212, 165, 116, 0.1);
+  border: 1rpx solid var(--border-color);
   position: relative;
   overflow: hidden;
+  z-index: 1;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 40rpx;
+    right: 40rpx;
+    height: 2rpx;
+    background: var(--gradient-primary);
+  }
 
   .about-icon {
     font-size: 64rpx;
     margin-bottom: 16rpx;
+    color: var(--text-tertiary);
   }
 
   .about-info {
@@ -474,47 +680,21 @@ $expense-color: #E8A598;
       display: block;
       font-size: 32rpx;
       font-weight: 600;
-      color: $text-primary;
+      color: var(--text-primary);
       margin-bottom: 8rpx;
     }
 
     .about-version {
       display: block;
       font-size: 24rpx;
-      color: $primary;
+      color: var(--accent-cyan);
       margin-bottom: 12rpx;
     }
 
     .about-desc {
       display: block;
       font-size: 26rpx;
-      color: $text-light;
-    }
-  }
-
-  .about-decoration {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 150rpx;
-    pointer-events: none;
-
-    .deco-1, .deco-2 {
-      position: absolute;
-      opacity: 0.15;
-    }
-
-    .deco-1 {
-      top: 20rpx;
-      right: 20rpx;
-      font-size: 40rpx;
-    }
-
-    .deco-2 {
-      bottom: 30rpx;
-      right: 50rpx;
-      font-size: 36rpx;
+      color: var(--text-tertiary);
     }
   }
 }
@@ -527,15 +707,19 @@ $expense-color: #E8A598;
   gap: 12rpx;
   width: 100%;
   padding: 28rpx 0;
-  background: linear-gradient(135deg, rgba(232, 165, 152, 0.1) 0%, rgba(232, 165, 152, 0.05) 100%);
-  border: 2rpx solid rgba(232, 165, 152, 0.3);
+  background: var(--expense-bg);
+  border: 1rpx solid rgba(232, 165, 152, 0.3);
   border-radius: 20rpx;
   color: $expense-color;
   font-size: 30rpx;
   font-weight: 500;
+  position: relative;
+  z-index: 1;
+  transition: all 0.3s;
 
-  .logout-icon {
-    font-size: 28rpx;
+  &:active {
+    background: rgba(232, 165, 152, 0.3);
+    box-shadow: 0 0 20rpx rgba(232, 165, 152, 0.3);
   }
 }
 
@@ -544,7 +728,9 @@ $expense-color: #E8A598;
   text-align: center;
   padding: 32rpx 0;
   font-size: 24rpx;
-  color: $text-light;
+  color: var(--text-tertiary);
+  position: relative;
+  z-index: 1;
 }
 
 // 弹窗样式
@@ -554,7 +740,8 @@ $expense-color: #E8A598;
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(92, 72, 66, 0.5);
+  background: var(--mask-bg);
+  backdrop-filter: blur(10rpx);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -563,18 +750,20 @@ $expense-color: #E8A598;
 
 .dialog {
   width: 85%;
-  background: linear-gradient(180deg, #FFFFFF 0%, $cream 100%);
+  background: var(--bg-secondary);
+  backdrop-filter: blur(20rpx);
   border-radius: 32rpx;
   overflow: hidden;
-  box-shadow: 0 20rpx 60rpx rgba(92, 72, 66, 0.25);
+  border: 1rpx solid var(--border-color);
+  box-shadow: var(--shadow-card);
 
   .dialog-header {
     padding: 32rpx;
     text-align: center;
     font-size: 32rpx;
     font-weight: 600;
-    color: $text-primary;
-    border-bottom: 2rpx dashed rgba(212, 165, 116, 0.3);
+    color: var(--text-primary);
+    border-bottom: 1rpx solid var(--border-color);
   }
 
   .dialog-body {
@@ -586,23 +775,30 @@ $expense-color: #E8A598;
       .label {
         display: block;
         font-size: 26rpx;
-        color: $text-secondary;
+        color: var(--text-secondary);
         margin-bottom: 10rpx;
         font-weight: 500;
       }
 
       .input {
         width: 100%;
-        background: $beige;
+        background: var(--input-bg);
         border-radius: 14rpx;
         padding: 20rpx;
         font-size: 28rpx;
-        color: $text-primary;
+        color: var(--text-primary);
         box-sizing: border-box;
+        border: 1rpx solid var(--border-color);
+        transition: all 0.3s;
+
+        &:focus {
+          border-color: var(--input-focus-border);
+          background: var(--input-focus-bg);
+        }
 
         &.disabled {
-          color: $text-light;
-          background: rgba(245, 237, 227, 0.6);
+          color: var(--text-tertiary);
+          background: var(--bg-card);
         }
       }
     }
@@ -610,7 +806,7 @@ $expense-color: #E8A598;
 
   .dialog-footer {
     display: flex;
-    border-top: 2rpx dashed rgba(212, 165, 116, 0.3);
+    border-top: 1rpx solid var(--border-color);
 
     button {
       flex: 1;
@@ -621,13 +817,13 @@ $expense-color: #E8A598;
       margin: 0;
 
       &.btn-cancel {
-        background: $cream;
-        color: $text-secondary;
+        background: var(--bg-card);
+        color: var(--text-secondary);
       }
 
       &.btn-confirm {
-        background: linear-gradient(135deg, $primary 0%, $primary-dark 100%);
-        color: #FFFDF9;
+        background: var(--gradient-primary);
+        color: #fff;
       }
     }
   }
