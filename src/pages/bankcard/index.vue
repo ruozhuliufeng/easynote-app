@@ -112,14 +112,20 @@
           </view>
           <view class="form-item">
             <text class="label">卡号</text>
-            <input
-              class="input"
-              type="number"
-              v-model="form.cardNumber"
-              placeholder="请输入银行卡号"
-              :adjust-position="true"
-              @click.stop
-            />
+            <view class="input-with-scan">
+              <textarea
+                class="input"
+                type="number"
+                v-model="form.cardNumber"
+                placeholder="请输入银行卡号"
+                :adjust-position="true"
+                @click.stop
+                auto-height
+              />
+              <view class="scan-btn" @click="scanBankCard">
+                <uni-icons type="scan" size="20" color="#4a9eff" />
+              </view>
+            </view>
           </view>
           <view class="form-item">
             <text class="label">卡片类型</text>
@@ -136,24 +142,26 @@
           </view>
           <view class="form-item">
             <text class="label">{{ form.cardType === 1 ? '当前余额' : '可用额度' }}</text>
-            <input
+            <textarea
               class="input"
               type="digit"
               v-model="form.balance"
               placeholder="请输入金额"
               :adjust-position="true"
               @click.stop
+              auto-height
             />
           </view>
           <view v-if="form.cardType === 2" class="form-item">
             <text class="label">信用额度</text>
-            <input
+            <textarea
               class="input"
               type="digit"
               v-model="form.creditLimit"
               placeholder="请输入信用额度"
               :adjust-position="true"
               @click.stop
+              auto-height
             />
           </view>
         </view>
@@ -268,6 +276,24 @@ const openDialog = (card?: BankCard) => {
 
 const closeDialog = () => {
   showDialog.value = false
+}
+
+const scanBankCard = () => {
+  // #ifdef APP-PLUS
+  uni.scanCode({
+    scanType: ['barCode'],
+    success: (res) => {
+      form.cardNumber = res.result
+      uni.showToast({ title: '识别成功', icon: 'success' })
+    },
+    fail: () => {
+      uni.showToast({ title: '识别失败', icon: 'none' })
+    }
+  })
+  // #endif
+  // #ifndef APP-PLUS
+  uni.showToast({ title: '仅支持App端扫描', icon: 'none' })
+  // #endif
 }
 
 const handleBankChange = (e: any) => {
@@ -718,6 +744,32 @@ $expense-color: #E8A598;
           border-color: var(--input-focus-border);
           background: var(--input-focus-bg);
           box-shadow: var(--shadow-glow);
+        }
+      }
+
+      .input-with-scan {
+        display: flex;
+        align-items: center;
+        gap: 12rpx;
+
+        .input {
+          flex: 1;
+        }
+
+        .scan-btn {
+          width: 80rpx;
+          height: 80rpx;
+          background: rgba(74, 158, 255, 0.1);
+          border-radius: 14rpx;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border: 1rpx solid rgba(74, 158, 255, 0.3);
+          transition: all 0.3s;
+
+          &:active {
+            background: rgba(74, 158, 255, 0.2);
+          }
         }
       }
 

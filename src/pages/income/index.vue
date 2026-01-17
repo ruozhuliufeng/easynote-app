@@ -69,13 +69,14 @@
           </view>
           <view class="form-item">
             <text class="label">收入金额</text>
-            <input
+            <textarea
               class="input"
               type="digit"
               v-model="form.amount"
               placeholder="请输入金额"
               :adjust-position="true"
               @click.stop
+              auto-height
             />
           </view>
           <view class="form-item">
@@ -86,12 +87,13 @@
           </view>
           <view class="form-item">
             <text class="label">收入来源</text>
-            <input
+            <textarea
               class="input"
               v-model="form.source"
               placeholder="如：工资、奖金等"
               :adjust-position="true"
               @click.stop
+              auto-height
             />
           </view>
           <view class="form-item">

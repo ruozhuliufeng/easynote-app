@@ -49,23 +49,21 @@ const request = <T = any>(options: UniApp.RequestOptions): Promise<T> => {
       success: (res) => {
         const data = res.data as any
 
-        if (res.statusCode === 200) {
+        if (res.statusCode === 401 || data.code === 2001) {
+          uni.removeStorageSync('token')
+          uni.removeStorageSync('userInfo')
+          uni.showToast({
+            title: '登录已过期，请重新登录',
+            icon: 'none'
+          })
+          setTimeout(() => {
+            uni.reLaunch({ url: '/pages/auth/login' })
+          }, 1500)
+          reject(data)
+        } else if (res.statusCode === 200) {
           if (data.code === 200 || data.success === true) {
             resolve(data as T)
-          } else if (data.code === 401 || data.code === 2001 || data.code === 2002) {
-            // Token 过期
-            uni.removeStorageSync('token')
-            uni.removeStorageSync('userInfo')
-            uni.showToast({
-              title: '登录已过期，请重新登录',
-              icon: 'none'
-            })
-            setTimeout(() => {
-              uni.reLaunch({ url: '/pages/auth/login' })
-            }, 1500)
-            reject(data)
           } else {
-            // 如果success为false，使用msg作为错误信息
             const errorMsg = data.success === false ? (data.msg || data.message || '请求失败') : (data.message || data.msg || '请求失败')
             uni.showToast({
               title: errorMsg,

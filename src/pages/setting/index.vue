@@ -128,40 +128,42 @@
     </view>
 
     <!-- 个人信息弹窗 -->
-    <view v-if="showProfileDialog" class="dialog-mask" @click="showProfileDialog = false">
-      <view class="dialog" :key="dialogKey" @click.stop>
+    <view v-if="showProfileDialog" class="dialog-mask" @click="closeProfileDialog">
+      <view class="dialog" @click.stop>
         <view class="dialog-header">
           <text>个人信息</text>
         </view>
-        <view class="dialog-body" @click.stop>
+        <view class="dialog-body">
           <view class="form-item">
             <text class="label">用户名</text>
-            <input class="input disabled" :value="userStore.userInfo?.username" disabled />
+            <textarea class="input disabled" :value="userStore.userInfo?.username" disabled auto-height />
           </view>
           <view class="form-item">
             <text class="label">昵称</text>
-            <input
+            <textarea
               class="input"
               v-model="profileNickname"
               placeholder="设置一个昵称~"
               :adjust-position="true"
               @click.stop
+              auto-height
             />
           </view>
           <view class="form-item">
             <text class="label">手机号</text>
-            <input
+            <textarea
               class="input"
-              type="number"
               v-model="profilePhone"
               placeholder="绑定手机号"
+              maxlength="11"
               :adjust-position="true"
               @click.stop
+              auto-height
             />
           </view>
         </view>
         <view class="dialog-footer">
-          <button class="btn-cancel" @click="showProfileDialog = false">取消</button>
+          <button class="btn-cancel" @click="closeProfileDialog">取消</button>
           <button class="btn-confirm" @click="handleUpdateProfile">保存</button>
         </view>
       </view>
@@ -169,42 +171,45 @@
 
     <!-- 修改密码弹窗 -->
     <view v-if="showPasswordDialog" class="dialog-mask" @click="showPasswordDialog = false">
-      <view class="dialog" :key="'pwd'+dialogKey" @click.stop>
+      <view class="dialog" @click.stop>
         <view class="dialog-header">
           <text>修改密码</text>
         </view>
-        <view class="dialog-body" @click.stop>
+        <view class="dialog-body">
           <view class="form-item">
             <text class="label">当前密码</text>
-            <input
+            <textarea
               class="input"
-              type="password"
+              password
               v-model="passwordForm.oldPassword"
               placeholder="请输入当前密码"
               :adjust-position="true"
               @click.stop
+              auto-height
             />
           </view>
           <view class="form-item">
             <text class="label">新密码</text>
-            <input
+            <textarea
               class="input"
-              type="password"
+              password
               v-model="passwordForm.newPassword"
               placeholder="请输入新密码（至少6位）"
               :adjust-position="true"
               @click.stop
+              auto-height
             />
           </view>
           <view class="form-item">
             <text class="label">确认新密码</text>
-            <input
+            <textarea
               class="input"
-              type="password"
+              password
               v-model="passwordForm.confirmPassword"
               placeholder="请再次输入新密码"
               :adjust-position="true"
               @click.stop
+              auto-height
             />
           </view>
         </view>
@@ -282,22 +287,22 @@ const goToPage = (url: string) => {
 const openProfileDialog = async () => {
   uni.showLoading({ title: '加载中...' })
   try {
-    // 强制刷新用户信息
     await userStore.getUserInfo()
-    // 设置表单值
     profileNickname.value = userStore.userInfo?.nickname || ''
     profilePhone.value = userStore.userInfo?.phone || ''
+    showProfileDialog.value = true
   } finally {
     uni.hideLoading()
   }
-  // 强制重新渲染弹窗
-  dialogKey.value++
-  showProfileDialog.value = true
+}
+
+const closeProfileDialog = () => {
+  showProfileDialog.value = false
 }
 
 const handleUpdateProfile = async () => {
   try {
-    const res = await put<{ code: number }>('/user/info', {
+    const res = await put<{ code: number }>('/user/current', {
       nickname: profileNickname.value,
       phone: profilePhone.value
     })
@@ -751,11 +756,11 @@ $expense-color: #E8A598;
 .dialog {
   width: 85%;
   background: var(--bg-secondary);
-  backdrop-filter: blur(20rpx);
   border-radius: 32rpx;
-  overflow: hidden;
+  overflow: visible !important;
   border: 1rpx solid var(--border-color);
   box-shadow: var(--shadow-card);
+  pointer-events: auto;
 
   .dialog-header {
     padding: 32rpx;
@@ -768,6 +773,8 @@ $expense-color: #E8A598;
 
   .dialog-body {
     padding: 28rpx;
+    pointer-events: auto;
+    overflow: visible !important;
 
     .form-item {
       margin-bottom: 20rpx;
@@ -790,6 +797,7 @@ $expense-color: #E8A598;
         box-sizing: border-box;
         border: 1rpx solid var(--border-color);
         transition: all 0.3s;
+        pointer-events: auto !important;
 
         &:focus {
           border-color: var(--input-focus-border);
@@ -799,6 +807,7 @@ $expense-color: #E8A598;
         &.disabled {
           color: var(--text-tertiary);
           background: var(--bg-card);
+          pointer-events: none;
         }
       }
     }
